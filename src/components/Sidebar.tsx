@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  CalendarCheck,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PawPrint,
+  Settings,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/clients", label: "Clients", icon: Users },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  return (
+    <aside
+      className={`flex h-full shrink-0 flex-col gap-[28px] border-r border-[var(--line)] bg-[var(--surface)] py-[24px] ${
+        collapsed ? "w-[72px] items-center px-[12px]" : "w-[232px] px-[16px]"
+      }`}
+    >
+      <div
+        className={`flex items-center ${
+          collapsed ? "flex-col gap-[16px]" : "w-full gap-[10px] pl-[8px]"
+        }`}
+      >
+        <div className="flex size-[30px] items-center justify-center rounded-[8px] bg-[var(--accent)]">
+          <PawPrint className="size-[16px] text-white" />
+        </div>
+        {!collapsed && <div className="flex-1" />}
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="flex size-[30px] items-center justify-center rounded-[7px] text-[var(--muted)] hover:bg-[var(--bg)]"
+        >
+          <ToggleIcon className="size-[17px]" />
+        </button>
+      </div>
+
+      <nav className={`flex flex-col ${collapsed ? "gap-[4px]" : "w-full gap-[2px]"}`}>
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              title={collapsed ? label : undefined}
+              aria-current={active ? "page" : undefined}
+              className={`flex items-center gap-[10px] rounded-[8px] text-[14px] ${
+                collapsed ? "p-[10px]" : "w-full px-[10px] py-[9px]"
+              } ${
+                active
+                  ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent)]"
+                  : "font-medium text-[var(--muted)] hover:bg-[var(--bg)]"
+              }`}
+            >
+              <Icon className="size-[17px] shrink-0" />
+              {!collapsed && label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="flex-1" />
+
+      <div className={`flex flex-col gap-[12px] ${collapsed ? "items-center" : "w-full"}`}>
+        <div className={`flex items-center gap-[10px] ${collapsed ? "" : "w-full pl-[8px]"}`}>
+          <div className="size-[30px] shrink-0 rounded-full bg-[var(--avatar)]" />
+          {!collapsed && (
+            <>
+              <span className="flex-1 text-[13px] font-semibold text-[var(--ink)]">
+                Maya Ortiz
+              </span>
+              <SettingsButton padding="p-[8px]" />
+            </>
+          )}
+        </div>
+        {collapsed && <SettingsButton padding="p-[10px]" />}
+      </div>
+    </aside>
+  );
+}
+
+function SettingsButton({ padding }: { padding: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Settings"
+      className={`flex items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--bg)] ${padding}`}
+    >
+      <Settings className="size-[17px]" />
+    </button>
+  );
+}

@@ -1,26 +1,44 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f7f6;
+  --surface: #ffffff;
+  --ink: #16201b;
+  --muted: #5e6a64;
+  --line: #e3e7e4;
+  --grid: #eef1ef;
+  --accent: #1e6b47;
+  --accent-soft: #e4f1ea;
+  --rover: #1a6b43;
+  --wag: #946200;
+  --private: #3347d6;
+  --warning: #8a5a00;
+  --warning-soft: #fff8ec;
+  --field-border: #858f8a;
+  --disabled: #c5ccc8;
+  --avatar: #d4e4da;
+  --chip: #eef1ef;
+  --popover-muted: #c9d1cc;
+
+  --service-boarding: #1a6b43;
+  --service-house-sitting: #0e6f86;
+  --service-dog-walking: #7a4fb5;
+  --service-drop-in: #b5532a;
+  --service-day-care: #5e6a64;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    height: 100%;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .font-primary {
+    font-family: var(--font-instrument-sans), "Instrument Sans", sans-serif;
+  }
 }
