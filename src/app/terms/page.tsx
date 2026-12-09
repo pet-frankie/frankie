@@ -70,13 +70,13 @@ export default function TermsPage() {
 
       <Section title="Changes and law">
         <p>
-          We may update these terms; we&apos;ll update the date above and tell you in the app before significant changes take effect. These terms are governed by the laws of
-          the State of {LEGAL.governingState}, USA.
+          We may update these terms; we&apos;ll update the date above and tell you in the app before significant changes take effect.
+          {LEGAL.governingState && ` These terms are governed by the laws of the State of ${LEGAL.governingState}, USA.`}
         </p>
       </Section>
 
       <Section title="Contact">
-        <p>{LEGAL.operator} · {LEGAL.contactEmail}</p>
+        <p>{LEGAL.contactEmail}</p>
       </Section>
     </LegalPage>
   );

@@ -65,7 +65,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Contact">
-        <p>{LEGAL.operator} · {LEGAL.contactEmail}</p>
+        <p>{LEGAL.contactEmail}</p>
       </Section>
     </LegalPage>
   );
