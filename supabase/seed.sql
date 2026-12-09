@@ -33,36 +33,36 @@ insert into clients (id, name, platforms, since, phone, email, address, past_net
 end if; end $$;
 do $$ begin if not exists (select 1 from pets) then
 insert into pets (client_id, name, kind, meta, notes, sort) values
-  ('priya-shah', 'Mochi', 'Cat', 'Domestic shorthair · 6 yrs', null, 0),
-  ('jordan-lee', 'Biscuit', 'Dog', 'Golden Retriever · 4 yrs · 70 lb', 'Allergic to chicken. Two walks a day, loves the park on Larkin.', 0),
-  ('elena-park', 'Pepper & Salt', 'Dogs', 'Two schnauzers · 3 and 5 yrs', null, 0),
-  ('tom-nguyen', 'Kiwi', 'Bird', 'Cockatiel · 2 yrs', null, 0),
-  ('sam-whitaker', 'Duke', 'Dog', 'Boxer · 7 yrs', null, 0),
-  ('hannah-cole', 'Otis', 'Dog', 'Beagle · 5 yrs', null, 0),
-  ('marcus-bell', 'Luna', 'Dog', 'Husky mix · 3 yrs', null, 0),
-  ('ava-moreno', 'Clover', 'Rabbit', 'Holland Lop · 1 yr', null, 0),
-  ('leah-kim', 'Nala', 'Dog', 'Shiba Inu · 2 yrs', null, 0),
+  ('priya-shah', 'Mochi', 'Cat', 'Domestic shorthair ' || chr(183) || ' 6 yrs', null, 0),
+  ('jordan-lee', 'Biscuit', 'Dog', 'Golden Retriever ' || chr(183) || ' 4 yrs ' || chr(183) || ' 70 lb', 'Allergic to chicken. Two walks a day, loves the park on Larkin.', 0),
+  ('elena-park', 'Pepper & Salt', 'Dogs', 'Two schnauzers ' || chr(183) || ' 3 and 5 yrs', null, 0),
+  ('tom-nguyen', 'Kiwi', 'Bird', 'Cockatiel ' || chr(183) || ' 2 yrs', null, 0),
+  ('sam-whitaker', 'Duke', 'Dog', 'Boxer ' || chr(183) || ' 7 yrs', null, 0),
+  ('hannah-cole', 'Otis', 'Dog', 'Beagle ' || chr(183) || ' 5 yrs', null, 0),
+  ('marcus-bell', 'Luna', 'Dog', 'Husky mix ' || chr(183) || ' 3 yrs', null, 0),
+  ('ava-moreno', 'Clover', 'Rabbit', 'Holland Lop ' || chr(183) || ' 1 yr', null, 0),
+  ('leah-kim', 'Nala', 'Dog', 'Shiba Inu ' || chr(183) || ' 2 yrs', null, 0),
   ('jorge-ramirez', 'Pickles', 'Cat', null, null, 0);
 end if; end $$;
 do $$ begin if not exists (select 1 from bookings) then
 insert into bookings (id, start_date, end_date, client, pet, platform, service, price, fee_pct, start_time, end_time) values
-  ('seed-1', '2026-12-02', '2026-12-05', 'Jordan Lee', 'Biscuit · Dog', 'rover', 'Boarding', 240, 20, null, null),
-  ('seed-2', '2026-12-04', null, 'Priya Shah', 'Mochi · Cat', 'private', 'Drop-in visit', 45, 0, null, null),
-  ('seed-3', '2026-12-06', null, 'Sam Whitaker', 'Duke · Dog', 'wag', 'Dog walking', 30, 40, null, null),
+  ('seed-1', '2026-12-02', '2026-12-05', 'Jordan Lee', 'Biscuit ' || chr(183) || ' Dog', 'rover', 'Boarding', 240, 20, null, null),
+  ('seed-2', '2026-12-04', null, 'Priya Shah', 'Mochi ' || chr(183) || ' Cat', 'private', 'Drop-in visit', 45, 0, null, null),
+  ('seed-3', '2026-12-06', null, 'Sam Whitaker', 'Duke ' || chr(183) || ' Dog', 'wag', 'Dog walking', 30, 40, null, null),
   ('seed-4', '2026-12-07', '2026-12-09', 'Elena Park', 'Pepper & Salt', 'rover', 'Boarding', 180, 20, null, null),
-  ('seed-5', '2026-12-10', null, 'Marcus Bell', 'Luna · Dog', 'wag', 'Drop-in visit', 25, 40, null, null),
-  ('seed-6', '2026-12-12', '2026-12-14', 'Priya Shah', 'Mochi · Cat', 'private', 'Boarding', 135, 0, null, null),
-  ('seed-7', '2026-12-15', null, 'Hannah Cole', 'Otis · Dog', 'rover', 'House sitting', 35, 20, null, null),
-  ('seed-8', '2026-12-18', '2026-12-22', 'Tom Nguyen', 'Kiwi · Bird', 'rover', 'House sitting', 200, 20, null, null),
-  ('seed-9', '2026-11-28', null, 'Tom Nguyen', 'Kiwi · Bird', 'rover', 'Drop-in visit', 25, 20, null, null),
-  ('seed-10', '2026-11-25', null, 'Hannah Cole', 'Otis · Dog', 'rover', 'House sitting', 70, 20, null, null),
-  ('seed-11', '2026-11-22', '2026-11-24', 'Priya Shah', 'Mochi · Cat', 'private', 'Boarding', 135, 0, null, null),
-  ('seed-12', '2026-11-20', null, 'Sam Whitaker', 'Duke · Dog', 'wag', 'Dog walking', 30, 40, null, null),
-  ('seed-13', '2026-11-18', null, 'Marcus Bell', 'Luna · Dog', 'wag', 'Drop-in visit', 25, 40, null, null),
+  ('seed-5', '2026-12-10', null, 'Marcus Bell', 'Luna ' || chr(183) || ' Dog', 'wag', 'Drop-in visit', 25, 40, null, null),
+  ('seed-6', '2026-12-12', '2026-12-14', 'Priya Shah', 'Mochi ' || chr(183) || ' Cat', 'private', 'Boarding', 135, 0, null, null),
+  ('seed-7', '2026-12-15', null, 'Hannah Cole', 'Otis ' || chr(183) || ' Dog', 'rover', 'House sitting', 35, 20, null, null),
+  ('seed-8', '2026-12-18', '2026-12-22', 'Tom Nguyen', 'Kiwi ' || chr(183) || ' Bird', 'rover', 'House sitting', 200, 20, null, null),
+  ('seed-9', '2026-11-28', null, 'Tom Nguyen', 'Kiwi ' || chr(183) || ' Bird', 'rover', 'Drop-in visit', 25, 20, null, null),
+  ('seed-10', '2026-11-25', null, 'Hannah Cole', 'Otis ' || chr(183) || ' Dog', 'rover', 'House sitting', 70, 20, null, null),
+  ('seed-11', '2026-11-22', '2026-11-24', 'Priya Shah', 'Mochi ' || chr(183) || ' Cat', 'private', 'Boarding', 135, 0, null, null),
+  ('seed-12', '2026-11-20', null, 'Sam Whitaker', 'Duke ' || chr(183) || ' Dog', 'wag', 'Dog walking', 30, 40, null, null),
+  ('seed-13', '2026-11-18', null, 'Marcus Bell', 'Luna ' || chr(183) || ' Dog', 'wag', 'Drop-in visit', 25, 40, null, null),
   ('seed-14', '2026-11-07', '2026-11-09', 'Elena Park', 'Pepper & Salt', 'rover', 'Boarding', 180, 20, null, null),
-  ('seed-15', '2026-11-14', '2026-11-16', 'Jordan Lee', 'Biscuit · Dog', 'rover', 'Boarding', 180, 20, null, null),
-  ('seed-16', '2026-11-21', null, 'Ava Moreno', 'Clover · Rabbit', 'wag', 'Drop-in visit', 25, 40, null, null),
-  ('seed-17', '2026-11-15', null, 'Leah Kim', 'Nala · Dog', 'rover', 'Dog walking', 22, 20, null, null),
-  ('seed-18', '2026-10-30', null, 'Jordan Lee', 'Biscuit · Dog', 'rover', 'Drop-in visit', 25, 20, null, null);
+  ('seed-15', '2026-11-14', '2026-11-16', 'Jordan Lee', 'Biscuit ' || chr(183) || ' Dog', 'rover', 'Boarding', 180, 20, null, null),
+  ('seed-16', '2026-11-21', null, 'Ava Moreno', 'Clover ' || chr(183) || ' Rabbit', 'wag', 'Drop-in visit', 25, 40, null, null),
+  ('seed-17', '2026-11-15', null, 'Leah Kim', 'Nala ' || chr(183) || ' Dog', 'rover', 'Dog walking', 22, 20, null, null),
+  ('seed-18', '2026-10-30', null, 'Jordan Lee', 'Biscuit ' || chr(183) || ' Dog', 'rover', 'Drop-in visit', 25, 20, null, null);
 end if; end $$;
 commit;

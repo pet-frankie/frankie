@@ -4,7 +4,14 @@ import { writeFileSync } from "node:fs";
 import { SEED_BOOKINGS, SEED_CLIENTS, SEED_PLATFORMS } from "../src/lib/seed.ts";
 
 const q = (v: unknown): string =>
-  v === undefined || v === null ? "null" : typeof v === "number" ? String(v) : Array.isArray(v) ? `array[${v.map(q).join(", ")}]::text[]` : `'${String(v).replace(/'/g, "''")}'`;
+  v === undefined || v === null ? "null" : typeof v === "number" ? String(v) : Array.isArray(v) ? `array[${v.map(q).join(", ")}]::text[]` : sqlText(String(v));
+// Non-ASCII characters are written as chr(n) so the SQL survives copy/paste in any encoding.
+const sqlText = (str: string) =>
+  str
+    .split(/([^\x20-\x7e]+)/)
+    .filter((part) => part !== "")
+    .map((part) => (/^[\x20-\x7e]+$/.test(part) ? `'${part.replace(/'/g, "''")}'` : [...part].map((ch) => `chr(${ch.codePointAt(0)})`).join(" || ")))
+    .join(" || ") || "''";
 const row = (...vals: unknown[]) => `(${vals.map(q).join(", ")})`;
 
 const lines = ["-- Sample data. Only loads into empty tables.", "begin;"];
