@@ -14,13 +14,28 @@ import {
   Rabbit,
   Search,
   UserPlus,
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { dateRange, daysBetween, money, shortDate } from "@/lib/format";
 import { clientStats, initials, net, platformName, useStore, type ClientStats } from "@/lib/store";
 import type { Client } from "@/lib/seed";
-import { Button, Checkbox, FIELD, FieldLabel, INPUT, Menu, MenuItem, PlatformDot, PlatformPill, Rail, useDismiss } from "@/components/ui";
+import {
+  Button,
+  Checkbox,
+  FIELD,
+  FieldLabel,
+  INPUT,
+  Menu,
+  MenuItem,
+  PlatformDot,
+  PlatformPill,
+  Rail,
+  SidePanel,
+  WithPanel,
+  useDismiss,
+} from "@/components/ui";
 
 type Sort = "net" | "name" | "recent";
 const SORTS: { id: Sort; label: string }[] = [
@@ -37,7 +52,7 @@ export function ClientsView() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("net");
   const [sources, setSources] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState("jordan-lee");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
   const q = query.trim().toLowerCase();
@@ -48,132 +63,141 @@ export function ClientsView() {
     .sort((a, b) =>
       sort === "name" ? a.c.name.localeCompare(b.c.name) : sort === "recent" ? (b.s.last ?? "").localeCompare(a.s.last ?? "") : b.s.net - a.s.net,
     );
-  const selected = rows.find((r) => r.c.id === selectedId) ?? rows[0];
+  const selected = rows.find((r) => r.c.id === selectedId);
 
   const bookFor = (c: Client) => {
     requestBooking({ client: c.name });
     router.push("/earnings");
   };
 
+  const panel = adding ? (
+    <AddClientRail
+      onClose={() => setAdding(false)}
+      onAdded={(c) => {
+        setSelectedId(c.id);
+        setAdding(false);
+      }}
+    />
+  ) : selected ? (
+    <ClientDetail client={selected.c} stats={selected.s} onBook={() => bookFor(selected.c)} onClose={() => setSelectedId(null)} />
+  ) : null;
+
   return (
-    <main className="flex h-full min-h-[720px] flex-col gap-[24px] px-[40px] py-[32px]">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-[10px]">
-          <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Clients</h1>
-          <span className="rounded-[12px] bg-[var(--badge)] px-[9px] py-[3px] text-[13px] font-semibold text-[var(--muted)]">{clients.length}</span>
-        </div>
-        <Button className="px-[16px] py-[10px]" onClick={() => setAdding(true)}>
-          <UserPlus className="size-[16px]" />
-          Add client
-        </Button>
-      </header>
+    <WithPanel panel={panel}>
+      <main className="flex h-full min-h-[640px] flex-col gap-[24px] px-[40px] py-[32px]">
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-[10px]">
+            <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Clients</h1>
+            <span className="rounded-[12px] bg-[var(--badge)] px-[9px] py-[3px] text-[13px] font-semibold text-[var(--muted)]">{clients.length}</span>
+          </div>
+          <Button className="px-[16px] py-[10px]" onClick={() => {
+              setSelectedId(null);
+              setAdding(true);
+            }}>
+            <UserPlus className="size-[16px]" />
+            Add client
+          </Button>
+        </header>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-[24px] lg:flex-row">
-        <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
-          <div className="flex flex-wrap items-center gap-[10px] border-b border-[var(--line)] px-[16px] py-[14px]">
-            <label className="flex w-[260px] items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] px-[12px] py-[8px] focus-within:border-[var(--accent)]">
-              <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search clients or pets"
-                aria-label="Search clients or pets"
-                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--muted)]"
+        <div className="flex min-h-0 flex-1">
+          <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
+            <div className="flex flex-wrap items-center gap-[10px] border-b border-[var(--line)] px-[16px] py-[14px]">
+              <label className="flex w-[260px] items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] px-[12px] py-[8px] focus-within:border-[var(--accent)]">
+                <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
+                <input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search clients or pets"
+                  aria-label="Search clients or pets"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--muted)]"
+                />
+              </label>
+              <div className="flex-1" />
+              <Dropdown
+                icon={<ArrowDownUp className="size-[15px]" />}
+                label={SORTS.find((s) => s.id === sort)!.label}
+                render={(close) =>
+                  SORTS.map((s) => (
+                    <MenuItem
+                      key={s.id}
+                      active={s.id === sort}
+                      onClick={() => {
+                        setSort(s.id);
+                        close();
+                      }}
+                    >
+                      {s.label}
+                    </MenuItem>
+                  ))
+                }
               />
-            </label>
-            <div className="flex-1" />
-            <Dropdown
-              icon={<ArrowDownUp className="size-[15px]" />}
-              label={SORTS.find((s) => s.id === sort)!.label}
-              render={(close) =>
-                SORTS.map((s) => (
-                  <MenuItem
-                    key={s.id}
-                    active={s.id === sort}
-                    onClick={() => {
-                      setSort(s.id);
-                      close();
-                    }}
-                  >
-                    {s.label}
-                  </MenuItem>
-                ))
-              }
-            />
-            <Dropdown
-              icon={<ListFilter className="size-[15px]" />}
-              label="Filters"
-              badge={sources.length || undefined}
-              render={() =>
-                platforms.map((p) => {
-                  const on = sources.includes(p.id);
-                  const toggle = () => setSources((s) => (on ? s.filter((x) => x !== p.id) : [...s, p.id]));
-                  return (
-                    <div key={p.id} className="flex cursor-pointer items-center gap-[10px] rounded-[7px] p-[10px] text-[14px] hover:bg-[var(--hover)]" onClick={toggle}>
-                      <Checkbox checked={on} onChange={toggle} label={p.name} />
-                      <PlatformDot id={p.id} />
-                      {p.name}
-                    </div>
-                  );
-                })
-              }
-            />
-          </div>
-
-          <div className="min-h-0 flex-1 overflow-auto">
-            <div className="min-w-[640px]">
-              <div className="flex h-[40px] items-center border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
-                <span className="flex-1 px-[8px]">Client</span>
-                <span className="w-[170px] px-[8px]">Source</span>
-                <span className="w-[80px] px-[8px] text-right">Bookings</span>
-                <span className="w-[110px] px-[8px] text-right">Lifetime net</span>
-                <span className="w-[110px] px-[8px]">Last booking</span>
-              </div>
-              {rows.length === 0 && <p className="p-[32px] text-center text-[14px] text-[var(--muted)]">No clients match.</p>}
-              {rows.map(({ c, s }) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setSelectedId(c.id)}
-                  aria-current={selected?.c.id === c.id}
-                  className={`flex h-[60px] w-full items-center border-b border-[var(--line)] px-[16px] text-left text-[14px] text-[var(--ink)] ${
-                    selected?.c.id === c.id ? "bg-[var(--selected)]" : "hover:bg-[var(--hover)]"
-                  }`}
-                >
-                  <span className="flex min-w-0 flex-1 items-center gap-[10px] px-[8px]">
-                    <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-[12px] font-semibold">{initials(c.name)}</span>
-                    <span className="flex min-w-0 flex-col gap-[2px]">
-                      <span className="truncate font-semibold">{c.name}</span>
-                      <span className="truncate text-[12px] text-[var(--muted)]">{c.pets.map((p) => `${p.name} · ${p.kind}`).join(", ") || "No pets yet"}</span>
-                    </span>
-                  </span>
-                  <span className="flex w-[170px] flex-wrap gap-[6px] px-[8px]">
-                    {c.platforms.map((p) => (
-                      <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
-                    ))}
-                  </span>
-                  <span className="w-[80px] px-[8px] text-right">{s.count}</span>
-                  <span className="w-[110px] px-[8px] text-right font-semibold">{money(s.net, { cents: false })}</span>
-                  <span className="w-[110px] px-[8px] text-[var(--muted)]">{s.last ? shortDate(s.last) : "—"}</span>
-                </button>
-              ))}
+              <Dropdown
+                icon={<ListFilter className="size-[15px]" />}
+                label="Filters"
+                badge={sources.length || undefined}
+                render={() =>
+                  platforms.map((p) => {
+                    const on = sources.includes(p.id);
+                    const toggle = () => setSources((s) => (on ? s.filter((x) => x !== p.id) : [...s, p.id]));
+                    return (
+                      <div key={p.id} className="flex cursor-pointer items-center gap-[10px] rounded-[7px] p-[10px] text-[14px] hover:bg-[var(--hover)]" onClick={toggle}>
+                        <Checkbox checked={on} onChange={toggle} label={p.name} />
+                        <PlatformDot id={p.id} />
+                        {p.name}
+                      </div>
+                    );
+                  })
+                }
+              />
             </div>
-          </div>
-        </section>
 
-        {selected && <ClientDetail client={selected.c} stats={selected.s} onBook={() => bookFor(selected.c)} />}
-      </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <div className="min-w-[640px]">
+                <div className="flex h-[40px] items-center border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
+                  <span className="flex-1 px-[8px]">Client</span>
+                  <span className="w-[170px] px-[8px]">Source</span>
+                  <span className="w-[80px] px-[8px] text-right">Bookings</span>
+                  <span className="w-[110px] px-[8px] text-right">Lifetime net</span>
+                  <span className="w-[110px] px-[8px]">Last booking</span>
+                </div>
+                {rows.length === 0 && <p className="p-[32px] text-center text-[14px] text-[var(--muted)]">No clients match.</p>}
+                {rows.map(({ c, s }) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setAdding(false);
+                      setSelectedId(selectedId === c.id ? null : c.id);
+                    }}
+                    aria-current={selected?.c.id === c.id}
+                    className={`flex h-[60px] w-full items-center border-b border-[var(--line)] px-[16px] text-left text-[14px] text-[var(--ink)] ${
+                      selected?.c.id === c.id ? "bg-[var(--selected)]" : "hover:bg-[var(--hover)]"
+                    }`}
+                  >
+                    <span className="flex min-w-0 flex-1 items-center gap-[10px] px-[8px]">
+                      <span className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-[var(--chip)] text-[12px] font-semibold">{initials(c.name)}</span>
+                      <span className="flex min-w-0 flex-col gap-[2px]">
+                        <span className="truncate font-semibold">{c.name}</span>
+                        <span className="truncate text-[12px] text-[var(--muted)]">{c.pets.map((p) => `${p.name} · ${p.kind}`).join(", ") || "No pets yet"}</span>
+                      </span>
+                    </span>
+                    <span className="flex w-[170px] flex-wrap gap-[6px] px-[8px]">
+                      {c.platforms.map((p) => (
+                        <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
+                      ))}
+                    </span>
+                    <span className="w-[80px] px-[8px] text-right">{s.count}</span>
+                    <span className="w-[110px] px-[8px] text-right font-semibold">{money(s.net, { cents: false })}</span>
+                    <span className="w-[110px] px-[8px] text-[var(--muted)]">{s.last ? shortDate(s.last) : "—"}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
 
-      {adding && (
-        <AddClientRail
-          onClose={() => setAdding(false)}
-          onAdded={(c) => {
-            setSelectedId(c.id);
-            setAdding(false);
-          }}
-        />
-      )}
-    </main>
+        </div>
+      </main>
+    </WithPanel>
   );
 }
 
@@ -210,7 +234,17 @@ function Dropdown({
   );
 }
 
-function ClientDetail({ client, stats, onBook }: { client: Client; stats: ClientStats; onBook: () => void }) {
+function ClientDetail({
+  client,
+  stats,
+  onBook,
+  onClose,
+}: {
+  client: Client;
+  stats: ClientStats;
+  onBook: () => void;
+  onClose: () => void;
+}) {
   const { platforms } = useStore();
   const contacts = [
     [Phone, client.phone],
@@ -220,93 +254,98 @@ function ClientDetail({ client, stats, onBook }: { client: Client; stats: Client
   const firstName = client.name.split(" ")[0];
 
   return (
-    <aside className="flex w-full shrink-0 flex-col overflow-hidden rounded-[12px] border border-[var(--line)] bg-[var(--surface)] lg:w-[400px]">
-      <div className="flex flex-col gap-[14px] border-b border-[var(--line)] p-[24px]">
-        <div className="flex items-center gap-[14px]">
-          <span className="flex size-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[16px] font-bold text-white">{initials(client.name)}</span>
-          <div className="flex min-w-0 flex-col gap-[4px]">
-            <h2 className="text-[20px] font-bold text-[var(--ink)]">{client.name}</h2>
-            <div className="flex flex-wrap items-center gap-[6px]">
-              {client.platforms.map((p) => (
-                <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
-              ))}
-              {client.since && <span className="text-[12px] text-[var(--muted)]">Client since {client.since}</span>}
-            </div>
-          </div>
-        </div>
-        {contacts.length > 0 && (
-          <div className="flex flex-col gap-[8px]">
-            {contacts.map(([Icon, v]) => (
-              <span key={v} className="flex items-center gap-[10px] text-[13px] text-[var(--ink)]">
-                <Icon className="size-[15px] text-[var(--muted)]" />
-                {v}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="grid grid-cols-3 border-b border-[var(--line)]">
-        {[
-          ["Lifetime net", money(stats.net, { cents: false })],
-          ["Bookings", String(stats.count)],
-          ["Avg net", stats.count ? money(stats.net / stats.count, { cents: false }) : "—"],
-        ].map(([label, value]) => (
-          <div key={label} className="flex flex-col gap-[4px] px-[24px] py-[16px]">
-            <span className="text-[12px] text-[var(--muted)]">{label}</span>
-            <span className="text-[18px] font-bold text-[var(--ink)]">{value}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-[10px] border-b border-[var(--line)] px-[24px] py-[18px]">
-        <h3 className="text-[14px] font-bold text-[var(--ink)]">Pets</h3>
-        {client.pets.length === 0 && <p className="text-[13px] text-[var(--muted)]">No pets added yet.</p>}
-        {client.pets.map((p) => {
-          const Icon = PET_ICONS[p.kind.toLowerCase()] ?? PawPrint;
-          return (
-            <div key={p.name} className="flex gap-[12px]">
-              <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent)]">
-                <Icon className="size-[18px]" />
-              </span>
-              <div className="flex flex-col gap-[3px]">
-                <span className="text-[14px] font-semibold text-[var(--ink)]">{p.name}</span>
-                <span className="text-[12px] text-[var(--muted)]">{p.meta ?? p.kind}</span>
-                {p.notes && <span className="text-[12px] leading-[17px] text-[var(--ink)]">{p.notes}</span>}
+    <SidePanel label={`${client.name} details`} onClose={onClose} width="md:w-[400px]">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="flex flex-col gap-[14px] border-b border-[var(--line)] p-[24px]">
+          <div className="flex items-start gap-[14px]">
+            <span className="flex size-[48px] shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[16px] font-bold text-white">{initials(client.name)}</span>
+            <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+              <h2 className="text-[20px] font-bold text-[var(--ink)]">{client.name}</h2>
+              <div className="flex flex-wrap items-center gap-[6px]">
+                {client.platforms.map((p) => (
+                  <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
+                ))}
+                {client.since && <span className="text-[12px] text-[var(--muted)]">Client since {client.since}</span>}
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      <div className="flex min-h-0 flex-1 flex-col gap-[10px] overflow-auto px-[24px] py-[18px]">
-        <h3 className="text-[14px] font-bold text-[var(--ink)]">Recent bookings</h3>
-        {stats.bookings.length === 0 && <p className="text-[13px] text-[var(--muted)]">No bookings in Frankie yet.</p>}
-        {stats.bookings.slice(0, 3).map((b) => {
-          const units = daysBetween(b.start, b.end ?? b.start) + 1;
-          const nights = /board|sitting/i.test(b.service) && units > 1 ? ` · ${units} nights` : "";
-          return (
-            <div key={b.id} className="flex items-center gap-[10px] py-[8px]">
-              <div className="flex flex-1 flex-col gap-[2px]">
-                <span className="text-[13px] font-semibold text-[var(--ink)]">{dateRange(b.start, b.end)}</span>
-                <span className="text-[12px] text-[var(--muted)]">
-                  {b.service}
-                  {nights}
+            <button type="button" onClick={onClose} aria-label="Close client details" className="rounded-[6px] p-[4px] text-[var(--muted)] hover:bg-[var(--hover)]">
+              <X className="size-[18px]" />
+            </button>
+          </div>
+          {contacts.length > 0 && (
+            <div className="flex flex-col gap-[8px]">
+              {contacts.map(([Icon, v]) => (
+                <span key={v} className="flex items-center gap-[10px] text-[13px] text-[var(--ink)]">
+                  <Icon className="size-[15px] text-[var(--muted)]" />
+                  {v}
                 </span>
-              </div>
-              <span className="text-[13px] font-semibold text-[var(--ink)]">{money(net(b))}</span>
+              ))}
             </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
 
+        <div className="grid grid-cols-3 border-b border-[var(--line)]">
+          {[
+            ["Lifetime net", money(stats.net, { cents: false })],
+            ["Bookings", String(stats.count)],
+            ["Avg net", stats.count ? money(stats.net / stats.count, { cents: false }) : "—"],
+          ].map(([label, value]) => (
+            <div key={label} className="flex flex-col gap-[4px] px-[24px] py-[16px]">
+              <span className="text-[12px] text-[var(--muted)]">{label}</span>
+              <span className="text-[18px] font-bold text-[var(--ink)]">{value}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-col gap-[10px] border-b border-[var(--line)] px-[24px] py-[18px]">
+          <h3 className="text-[14px] font-bold text-[var(--ink)]">Pets</h3>
+          {client.pets.length === 0 && <p className="text-[13px] text-[var(--muted)]">No pets added yet.</p>}
+          {client.pets.map((p) => {
+            const Icon = PET_ICONS[p.kind.toLowerCase()] ?? PawPrint;
+            return (
+              <div key={p.name} className="flex gap-[12px]">
+                <span className="flex size-[36px] shrink-0 items-center justify-center rounded-[8px] bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <Icon className="size-[18px]" />
+                </span>
+                <div className="flex flex-col gap-[3px]">
+                  <span className="text-[14px] font-semibold text-[var(--ink)]">{p.name}</span>
+                  <span className="text-[12px] text-[var(--muted)]">{p.meta ?? p.kind}</span>
+                  {p.notes && <span className="text-[12px] leading-[17px] text-[var(--ink)]">{p.notes}</span>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-[10px] px-[24px] py-[18px]">
+          <h3 className="text-[14px] font-bold text-[var(--ink)]">Recent bookings</h3>
+          {stats.bookings.length === 0 && <p className="text-[13px] text-[var(--muted)]">No bookings in Frankie yet.</p>}
+          {stats.bookings.slice(0, 3).map((b) => {
+            const units = daysBetween(b.start, b.end ?? b.start) + 1;
+            const nights = /board|sitting/i.test(b.service) && units > 1 ? ` · ${units} nights` : "";
+            return (
+              <div key={b.id} className="flex items-center gap-[10px] py-[8px]">
+                <div className="flex flex-1 flex-col gap-[2px]">
+                  <span className="text-[13px] font-semibold text-[var(--ink)]">{dateRange(b.start, b.end)}</span>
+                  <span className="text-[12px] text-[var(--muted)]">
+                    {b.service}
+                    {nights}
+                  </span>
+                </div>
+                <span className="text-[13px] font-semibold text-[var(--ink)]">{money(net(b))}</span>
+              </div>
+            );
+          })}
+        </div>
+
+      </div>
       <div className="border-t border-[var(--line)] px-[24px] py-[14px]">
         <Button variant="secondary" className="w-full px-[16px] py-[10px] font-semibold" onClick={onBook}>
           <CalendarPlus className="size-[16px]" />
           New booking for {firstName}
         </Button>
       </div>
-    </aside>
+    </SidePanel>
   );
 }
 

@@ -70,3 +70,10 @@ export function initials(name: string) {
 export function pct(part: number, whole: number) {
   return whole === 0 ? 0 : Math.round((part / whole) * 100);
 }
+
+/** Half-hour slots from 6:00 AM to 10:00 PM. */
+export const TIMES = Array.from({ length: 33 }, (_, i) => {
+  const mins = 6 * 60 + i * 30;
+  const h = Math.floor(mins / 60);
+  return `${((h + 11) % 12) + 1}:${mins % 60 === 0 ? "00" : "30"} ${h < 12 ? "AM" : "PM"}`;
+});

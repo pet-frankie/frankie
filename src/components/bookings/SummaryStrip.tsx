@@ -39,8 +39,8 @@ export function SummaryStrip({ bookings, platforms }: { bookings: Booking[]; pla
   const sub = "text-[12px] leading-[16px] text-[var(--muted)]";
 
   return (
-    <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[var(--line)] bg-[var(--line)] md:grid-cols-3 xl:grid-cols-[260px_1fr_1fr_1fr_1fr_240px]">
-      <div className="col-span-2 flex flex-col gap-[6px] bg-[var(--surface)] px-[24px] py-[22px] md:col-span-1">
+    <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[var(--line)] bg-[var(--line)] @2xl:grid-cols-3 @6xl:grid-cols-[260px_1fr_1fr_1fr_1fr_240px]">
+      <div className="col-span-2 flex flex-col gap-[6px] bg-[var(--surface)] px-[24px] py-[22px] @2xl:col-span-1">
         <span className="text-[13px] text-[var(--muted)]">Net profit this month</span>
         <span className="text-[36px] font-bold tracking-[-1px] text-[var(--ink)]">{money(netNow)}</span>
         {delta !== null && (
@@ -85,7 +85,7 @@ export function SummaryStrip({ bookings, platforms }: { bookings: Booking[]; pla
         </span>
       </div>
 
-      <div className="relative col-span-2 flex flex-col justify-between gap-[10px] bg-[var(--surface)] px-[20px] py-[22px] md:col-span-1">
+      <div className="relative col-span-2 flex flex-col justify-between gap-[10px] bg-[var(--surface)] px-[20px] py-[22px] @2xl:col-span-1">
         <span className="text-[13px] text-[var(--muted)]">Net by platform</span>
         <div
           className="flex h-[34px] gap-[2px] overflow-hidden rounded-[6px] bg-[var(--line)]"

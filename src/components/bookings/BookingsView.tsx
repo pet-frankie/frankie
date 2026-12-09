@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/lib/store";
 import type { Booking } from "@/lib/seed";
-import { Button } from "@/components/ui";
+import { Button, WithPanel } from "@/components/ui";
 import { ImportFlow } from "@/components/import/ImportFlow";
 import { AddBookingRail } from "./AddBookingRail";
 import { BookingsTable } from "./BookingsTable";
@@ -31,8 +31,20 @@ export function BookingsView() {
 
   const rows = applyFilters(bookings, filters, query).sort((a, b) => b.start.localeCompare(a.start));
 
+  const panel =
+    active?.kind === "add" ? (
+      <AddBookingRail
+        key={active.booking?.id ?? active.client ?? "new"}
+        initial={active.booking}
+        prefillClient={active.client}
+        onClose={close}
+      />
+    ) : active?.kind === "rates" ? (
+      <RatesRail onClose={close} onAddBooking={openAdd} />
+    ) : null;
+
   return (
-    <>
+    <WithPanel panel={panel}>
       {bookings.length === 0 ? (
         <ImportFlow onDone={() => {}} onAddManually={openAdd} />
       ) : (
@@ -71,16 +83,6 @@ export function BookingsView() {
           />
         </main>
       )}
-
-      {active?.kind === "add" && (
-        <AddBookingRail
-          key={active.booking?.id ?? active.client ?? "new"}
-          initial={active.booking}
-          prefillClient={active.client}
-          onClose={close}
-        />
-      )}
-      {active?.kind === "rates" && <RatesRail onClose={close} onAddBooking={openAdd} />}
-    </>
+    </WithPanel>
   );
 }

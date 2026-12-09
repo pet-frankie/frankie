@@ -129,6 +129,43 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, onClose: () => vo
   }, [ref, active]);
 }
 
+/**
+ * Page layout with an optional right panel. The panel sits beside the page instead of covering it,
+ * so the page reflows to the remaining width and both stay usable.
+ */
+export function WithPanel({ panel, children }: { panel?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex h-full">
+      <div className="@container min-w-0 flex-1 overflow-auto">{children}</div>
+      {panel}
+    </div>
+  );
+}
+
+export function SidePanel({
+  label,
+  onClose,
+  width = "md:w-[520px]",
+  children,
+}: {
+  label: string;
+  onClose: () => void;
+  width?: string;
+  children: ReactNode;
+}) {
+  return (
+    <aside
+      aria-label={label}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && !e.defaultPrevented) onClose();
+      }}
+      className={`flex h-full shrink-0 flex-col border-l border-[var(--line)] bg-[var(--surface)] max-md:fixed max-md:inset-0 max-md:z-40 ${width}`}
+    >
+      {children}
+    </aside>
+  );
+}
+
 export function Rail({
   title,
   onClose,
@@ -140,34 +177,17 @@ export function Rail({
   footer: ReactNode;
   children: ReactNode;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-[var(--overlay)]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div
-        ref={panel}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="flex h-full w-[520px] max-w-full flex-col bg-[var(--surface)] shadow-[-8px_0_32px_#00000024]"
-      >
-        <div className="flex items-center justify-between border-b border-[var(--line)] px-[24px] py-[20px]">
-          <h2 className="text-[18px] font-bold text-[var(--ink)]">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-[6px] p-[2px] text-[var(--muted)] hover:bg-[var(--hover)]">
-            <X className="size-[18px]" />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        <div className="flex justify-end gap-[10px] border-t border-[var(--line)] px-[24px] py-[16px]">{footer}</div>
+    <SidePanel label={title} onClose={onClose}>
+      <div className="flex items-center justify-between border-b border-[var(--line)] px-[24px] py-[20px]">
+        <h2 className="text-[18px] font-bold text-[var(--ink)]">{title}</h2>
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-[6px] p-[2px] text-[var(--muted)] hover:bg-[var(--hover)]">
+          <X className="size-[18px]" />
+        </button>
       </div>
-    </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      <div className="flex justify-end gap-[10px] border-t border-[var(--line)] px-[24px] py-[16px]">{footer}</div>
+    </SidePanel>
   );
 }
 

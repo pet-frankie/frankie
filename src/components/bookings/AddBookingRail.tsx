@@ -2,7 +2,7 @@
 
 import { Calendar, ChevronDown, Clock3, PiggyBank, Search, UserPlus, WandSparkles } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
-import { TODAY, addDays, daysBetween, longDate, money, shortDate } from "@/lib/format";
+import { TIMES, TODAY, addDays, daysBetween, longDate, money, shortDate } from "@/lib/format";
 import { initials, useStore, clientStats } from "@/lib/store";
 import type { Booking, Client, Unit } from "@/lib/seed";
 import {
@@ -34,11 +34,6 @@ const UNIT_SHORT: Record<Unit, string> = {
   "per day": "day",
   "per walk": "walk",
 };
-const TIMES = Array.from({ length: 33 }, (_, i) => {
-  const mins = 6 * 60 + i * 30;
-  const h = Math.floor(mins / 60);
-  return `${((h + 11) % 12) + 1}:${mins % 60 === 0 ? "00" : "30"} ${h < 12 ? "AM" : "PM"}`;
-});
 
 const AutoTag = () => (
   <span className="flex shrink-0 items-center gap-[4px] rounded-[5px] bg-[var(--accent-soft)] px-[6px] py-[2px] text-[11px] font-semibold text-[var(--accent)]">

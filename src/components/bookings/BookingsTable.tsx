@@ -3,6 +3,7 @@
 import {
   ArrowLeftRight,
   Check,
+  ChevronDown,
   CloudCheck,
   Download,
   Ellipsis,
@@ -13,24 +14,24 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { dateRange, fee, money } from "@/lib/format";
+import { TIMES, dateRange, fee, money } from "@/lib/format";
 import { net, type Booking, type Platform } from "@/lib/seed";
 import { useStore, platformName } from "@/lib/store";
-import { Checkbox, Menu, MenuItem, PlatformDot, PlatformPill, useDismiss } from "@/components/ui";
+import { Checkbox, Menu, MenuItem, PlatformDot, PlatformPill, Switch, useDismiss } from "@/components/ui";
 import { FiltersPopover } from "./FiltersPopover";
 import { NO_FILTERS, filterChips, type Filters } from "./filters";
 
 const COLS = {
-  select: "w-[36px] px-[8px]",
-  date: "w-[170px] px-[8px]",
+  select: "w-[36px] shrink-0 px-[8px]",
+  date: "w-[170px] shrink-0 px-[8px]",
   client: "min-w-[140px] flex-1 px-[8px]",
-  pet: "w-[150px] px-[8px]",
-  platform: "w-[130px] px-[8px]",
-  money: "w-[130px] px-[8px] justify-end",
-  more: "w-[40px] px-[8px]",
+  pet: "w-[150px] shrink-0 px-[8px]",
+  platform: "w-[130px] shrink-0 px-[8px]",
+  money: "w-[130px] shrink-0 px-[8px] justify-end",
+  more: "w-[40px] shrink-0 px-[8px]",
 };
 
-type EditField = "client" | "pet" | "price";
+type EditField = "client" | "pet" | "price" | "fee" | "net";
 
 export function BookingsTable({
   rows,
@@ -60,24 +61,31 @@ export function BookingsTable({
   const allOn = rows.length > 0 && visibleSelected.length === rows.length;
   const chips = filterChips(filters, platforms);
 
-  const commit = (b: Booking, field: EditField, raw: string) => {
-    setEditing(null);
-    const value = raw.trim();
-    if (!value) return;
-    let patch: Partial<Booking>;
-    if (field === "price") {
-      const n = Number(value.replace(/[$,\s]/g, ""));
-      if (!Number.isFinite(n) || n < 0 || n === b.price) return;
-      patch = { price: n };
-    } else {
-      if (value === b[field]) return;
-      patch = { [field]: value };
-    }
+  const save = (b: Booking, patch: Partial<Booking>) => {
     updateBooking(b.id, patch);
     setSaved(b.id);
     setAutosaved(true);
     clearTimeout(savedTimer.current);
     savedTimer.current = setTimeout(() => setSaved(null), 2500);
+  };
+
+  const commit = (b: Booking, field: EditField, raw: string) => {
+    setEditing(null);
+    const value = raw.trim();
+    if (!value) return;
+    if (field === "client" || field === "pet") {
+      if (value !== b[field]) save(b, { [field]: value });
+      return;
+    }
+    const n = Number(value.replace(/[$,%\s−-]/g, ""));
+    if (!Number.isFinite(n) || n < 0) return;
+    if (field === "price" && n !== b.price) save(b, { price: n });
+    if (field === "fee") {
+      // "20%" sets the percent; a plain number is the fee amount in dollars.
+      const feePct = value.includes("%") ? n : b.price > 0 ? (n / b.price) * 100 : b.feePct;
+      if (feePct <= 100 && feePct !== b.feePct) save(b, { feePct: Math.round(feePct * 100) / 100 });
+    }
+    if (field === "net" && b.feePct < 100 && n !== net(b)) save(b, { price: Math.round((n / (1 - b.feePct / 100)) * 100) / 100 });
   };
 
   const remove = (ids: string[]) => {
@@ -150,7 +158,7 @@ export function BookingsTable({
         )}
 
         <div className="overflow-x-auto">
-          <div className="min-w-[960px]">
+          <div className="min-w-[1090px]">
             <div className="flex h-[40px] items-center border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
               <div className={`flex items-center ${COLS.select}`}>
                 <Checkbox
@@ -160,7 +168,7 @@ export function BookingsTable({
                   label="Select all bookings"
                 />
               </div>
-              <div className={COLS.date}>Date of service</div>
+              <div className={COLS.date}>Date / Time</div>
               <div className={COLS.client}>Client</div>
               <div className={COLS.pet}>Pet</div>
               <div className={COLS.platform}>Platform</div>
@@ -183,7 +191,7 @@ export function BookingsTable({
               return (
                 <div
                   key={b.id}
-                  className={`group relative flex h-[52px] items-center border-b border-[var(--line)] px-[16px] text-[14px] text-[var(--ink)] last:border-b-0 ${
+                  className={`group relative flex min-h-[52px] items-center border-b border-[var(--line)] px-[16px] text-[14px] text-[var(--ink)] last:border-b-0 ${
                     isSel || saved === b.id ? "bg-[var(--selected)]" : isEditing ? "bg-[var(--hover)]" : "hover:bg-[var(--hover)]"
                   }`}
                 >
@@ -194,7 +202,7 @@ export function BookingsTable({
                       label={`Select ${b.client} ${dateRange(b.start, b.end)}`}
                     />
                   </div>
-                  <div className={COLS.date}>{dateRange(b.start, b.end)}</div>
+                  <DateCell booking={b} className={COLS.date} onSave={(patch) => save(b, patch)} />
                   <EditableCell
                     className={`${COLS.client} font-semibold`}
                     value={b.client}
@@ -213,9 +221,12 @@ export function BookingsTable({
                     onCancel={() => setEditing(null)}
                     label="pet"
                   />
-                  <div className={COLS.platform}>
-                    <PlatformPill id={b.platform} name={platformName(platforms, b.platform)} />
-                  </div>
+                  <PlatformCell
+                    booking={b}
+                    platforms={platforms}
+                    className={COLS.platform}
+                    onSave={(p) => p.id !== b.platform && save(b, { platform: p.id, feePct: p.fee })}
+                  />
                   <EditableCell
                     className={`${COLS.money} text-right`}
                     value={money(b.price)}
@@ -227,15 +238,37 @@ export function BookingsTable({
                     label="service price"
                     numeric
                   />
-                  <div className={`flex text-[var(--muted)] ${COLS.money}`}>{fee(feeAmount)}</div>
-                  <div className={`flex items-center gap-[6px] font-semibold ${COLS.money} ${saved === b.id ? "text-[var(--accent)]" : ""}`}>
-                    {saved === b.id && (
-                      <span className="flex items-center gap-[4px] text-[12px]">
+                  <EditableCell
+                    className={`${COLS.money} text-right text-[var(--muted)]`}
+                    value={fee(feeAmount)}
+                    editValue={feeAmount.toFixed(2)}
+                    editing={isEditing && editing?.field === "fee"}
+                    onStart={() => setEditing({ id: b.id, field: "fee" })}
+                    onCommit={(v) => commit(b, "fee", v)}
+                    onCancel={() => setEditing(null)}
+                    label="platform fee"
+                    hint={`${b.feePct}% · type 15% to set a percent`}
+                    numeric
+                  />
+                  <div className={`relative flex items-center ${COLS.money} ${saved === b.id ? "text-[var(--accent)]" : ""}`}>
+                    {saved === b.id && !(isEditing && editing?.field === "net") && (
+                      <span className="flex shrink-0 items-center gap-[4px] text-[12px] font-semibold">
                         <Check className="size-[13px]" strokeWidth={2.5} />
                         Saved
                       </span>
                     )}
-                    {money(net(b))}
+                    <EditableCell
+                      className="flex-1 justify-end text-right font-semibold"
+                      value={money(net(b))}
+                      editValue={net(b).toFixed(2)}
+                      editing={isEditing && editing?.field === "net"}
+                      onStart={() => setEditing({ id: b.id, field: "net" })}
+                      onCommit={(v) => commit(b, "net", v)}
+                      onCancel={() => setEditing(null)}
+                      label="net profit"
+                      hint="Changes the service price"
+                      numeric
+                    />
                   </div>
                   <div className={COLS.more}>
                     <RowMenu onEdit={() => onEdit(b)} onDelete={() => remove([b.id])} />
@@ -266,6 +299,7 @@ function EditableCell({
   className,
   label,
   numeric,
+  hint,
 }: {
   value: string;
   editValue?: string;
@@ -276,6 +310,7 @@ function EditableCell({
   className: string;
   label: string;
   numeric?: boolean;
+  hint?: string;
 }) {
   const [draft, setDraft] = useState(editValue ?? value);
   const cancelled = useRef(false);
@@ -300,7 +335,10 @@ function EditableCell({
               e.target.select();
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
+              if (e.key === "Enter") {
+                cancelled.current = true;
+                onCommit(draft);
+              }
               if (e.key === "Escape") {
                 e.preventDefault();
                 cancelled.current = true;
@@ -312,7 +350,7 @@ function EditableCell({
           />
         </span>
         <div className="absolute top-[calc(100%+4px)] right-[8px] z-20 flex gap-[10px] rounded-[6px] bg-[var(--ink)] px-[9px] py-[5px] text-[12px] whitespace-nowrap text-white">
-          Enter or click away to save
+          {hint ?? "Enter or click away to save"}
           <span className="text-[var(--popover-muted)]">Esc to cancel</span>
         </div>
       </div>
@@ -335,6 +373,180 @@ function EditableCell({
         <span className="truncate">{value}</span>
         <Pencil className="size-[13px] shrink-0 text-[var(--muted)] opacity-0 group-hover:opacity-100" />
       </button>
+    </div>
+  );
+}
+
+function DateCell({
+  booking: b,
+  className,
+  onSave,
+}: {
+  booking: Booking;
+  className: string;
+  onSave: (patch: Partial<Booking>) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [start, setStart] = useState(b.start);
+  const [end, setEnd] = useState(b.end ?? b.start);
+  const [timesOn, setTimesOn] = useState(Boolean(b.startTime));
+  const [startTime, setStartTime] = useState(b.startTime ?? "9:00 AM");
+  const [endTime, setEndTime] = useState(b.endTime ?? "6:00 PM");
+  const ref = useRef<HTMLDivElement>(null);
+
+  const reset = () => {
+    setStart(b.start);
+    setEnd(b.end ?? b.start);
+    setTimesOn(Boolean(b.startTime));
+    setStartTime(b.startTime ?? "9:00 AM");
+    setEndTime(b.endTime ?? "6:00 PM");
+  };
+  const commit = () => {
+    setOpen(false);
+    const patch: Partial<Booking> = {
+      start,
+      end: end > start ? end : undefined,
+      startTime: timesOn ? startTime : undefined,
+      endTime: timesOn ? endTime : undefined,
+    };
+    if (patch.start !== b.start || patch.end !== b.end || patch.startTime !== b.startTime || patch.endTime !== b.endTime) onSave(patch);
+  };
+  useDismiss(ref, commit, open);
+
+  const input = "w-full rounded-[7px] border border-[var(--field-border)] bg-[var(--surface)] px-[8px] py-[6px] text-[13px] outline-none focus:border-[var(--accent)]";
+  const times = b.startTime ? `${b.startTime}${b.endTime ? ` – ${b.endTime}` : ""}` : "";
+
+  return (
+    <div ref={ref} className={`relative flex items-center ${className}`}>
+      <button
+        type="button"
+        onClick={() => {
+          if (open) return commit();
+          reset();
+          setOpen(true);
+        }}
+        aria-label={`Edit date and time: ${dateRange(b.start, b.end)}`}
+        aria-expanded={open}
+        className={`-mx-[8px] flex min-w-0 max-w-full items-center gap-[6px] rounded-[6px] px-[8px] py-[6px] text-left group-hover:bg-[var(--hover)] ${
+          open ? "bg-[var(--surface)] ring-1 ring-[var(--accent)]" : "hover:bg-[var(--hover)]"
+        }`}
+      >
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate">{dateRange(b.start, b.end)}</span>
+          {times && <span className="truncate text-[12px] text-[var(--muted)]">{times}</span>}
+        </span>
+        <Pencil className="size-[13px] shrink-0 text-[var(--muted)] opacity-0 group-hover:opacity-100" />
+      </button>
+      {open && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            commit();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.preventDefault();
+              setOpen(false);
+            }
+          }}
+          className="absolute top-[calc(100%+4px)] left-0 z-30 flex w-[300px] flex-col gap-[10px] rounded-[10px] bg-[var(--surface)] p-[12px] text-[13px] shadow-[0_10px_28px_#0000001F] ring-1 ring-[var(--line)]"
+        >
+          <div className="flex gap-[8px]">
+            <label className="flex flex-1 flex-col gap-[4px]">
+              <span className="text-[12px] font-semibold text-[var(--muted)]">Start</span>
+              <input
+                type="date"
+                autoFocus
+                value={start}
+                onChange={(e) => {
+                  if (!e.target.value) return;
+                  setStart(e.target.value);
+                  if (end < e.target.value) setEnd(e.target.value);
+                }}
+                className={input}
+              />
+            </label>
+            <label className="flex flex-1 flex-col gap-[4px]">
+              <span className="text-[12px] font-semibold text-[var(--muted)]">End</span>
+              <input type="date" value={end} min={start} onChange={(e) => e.target.value && setEnd(e.target.value)} className={input} />
+            </label>
+          </div>
+          <Switch checked={timesOn} onChange={setTimesOn} label="Times" />
+          {timesOn && (
+            <div className="flex gap-[8px]">
+              {(
+                [
+                  ["Start time", startTime, setStartTime],
+                  ["End time", endTime, setEndTime],
+                ] as const
+              ).map(([label, value, set]) => (
+                <label key={label} className="flex flex-1 flex-col gap-[4px]">
+                  <span className="text-[12px] font-semibold text-[var(--muted)]">{label}</span>
+                  <select value={value} onChange={(e) => set(e.target.value)} className={input}>
+                    {TIMES.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[var(--muted)]">Esc to cancel</span>
+            <button type="submit" className="rounded-[7px] bg-[var(--ink)] px-[12px] py-[6px] text-[13px] font-semibold text-white">
+              Save
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}
+
+function PlatformCell({
+  booking: b,
+  platforms,
+  className,
+  onSave,
+}: {
+  booking: Booking;
+  platforms: Platform[];
+  className: string;
+  onSave: (p: Platform) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, () => setOpen(false), open);
+  return (
+    <div ref={ref} className={`relative flex items-center ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={`Edit platform: ${platformName(platforms, b.platform)}`}
+        aria-expanded={open}
+        className="-mx-[4px] flex items-center gap-[4px] rounded-[20px] px-[4px] py-[4px] hover:bg-[var(--hover)]"
+      >
+        <PlatformPill id={b.platform} name={platformName(platforms, b.platform)} />
+        <ChevronDown className="size-[13px] text-[var(--muted)] opacity-0 group-hover:opacity-100" />
+      </button>
+      {open && (
+        <Menu className="top-[calc(100%+4px)] left-0 w-[220px]">
+          {platforms.map((p) => (
+            <MenuItem
+              key={p.id}
+              active={p.id === b.platform}
+              onClick={() => {
+                setOpen(false);
+                onSave(p);
+              }}
+            >
+              <PlatformDot id={p.id} />
+              {p.name}
+              <span className="ml-auto text-[12px] font-normal text-[var(--muted)]">{p.fee ? `${p.fee}% fee` : "No fee"}</span>
+            </MenuItem>
+          ))}
+        </Menu>
+      )}
     </div>
   );
 }
