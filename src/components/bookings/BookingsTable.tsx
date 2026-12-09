@@ -17,7 +17,7 @@ import { useRef, useState } from "react";
 import { TIMES, dateRange, fee, money } from "@/lib/format";
 import { net, type Booking, type Platform } from "@/lib/seed";
 import { useStore, platformName } from "@/lib/store";
-import { Checkbox, Menu, MenuItem, PlatformDot, PlatformPill, Switch, useDismiss } from "@/components/ui";
+import { Checkbox, Menu, MenuItem, PlatformPill, Switch, useDismiss } from "@/components/ui";
 import { FiltersPopover } from "./FiltersPopover";
 import { NO_FILTERS, filterChips, type Filters } from "./filters";
 
@@ -594,7 +594,6 @@ function PlatformCell({
                 onSave(p);
               }}
             >
-              <PlatformDot id={p.id} />
               {p.name}
               <span className="ml-auto text-[12px] font-normal text-[var(--muted)]">{p.fee ? `${p.fee}% fee` : "No fee"}</span>
             </MenuItem>
@@ -701,7 +700,6 @@ function BulkToolbar({
                   onPlatform(p);
                 }}
               >
-                <PlatformDot id={p.id} />
                 {p.name}
                 <span className="ml-auto text-[12px] font-normal text-[var(--muted)]">{p.fee ? `${p.fee}% fee` : "No fee"}</span>
               </MenuItem>

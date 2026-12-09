@@ -15,15 +15,10 @@ const PLATFORM_STYLES: Record<string, PlatformStyle> = {
 
 export const platformStyle = (id: string) => PLATFORM_STYLES[id] ?? PLATFORM_STYLES.other;
 
-export function PlatformDot({ id, size = "size-[8px]" }: { id: string; size?: string }) {
-  return <span className={`${size} shrink-0 rounded-full ${platformStyle(id).dot}`} />;
-}
-
 export function PlatformPill({ id, name }: { id: string; name: string }) {
   const s = platformStyle(id);
   return (
-    <span className={`inline-flex items-center gap-[6px] rounded-[20px] px-[9px] py-[3px] ${s.soft}`}>
-      <span className={`size-[6px] rounded-full ${s.dot}`} />
+    <span className={`inline-flex items-center rounded-[20px] px-[9px] py-[3px] ${s.soft}`}>
       <span className={`text-[12px] font-semibold ${s.text}`}>{name}</span>
     </span>
   );

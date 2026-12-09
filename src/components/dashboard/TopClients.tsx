@@ -1,4 +1,4 @@
-import { PLATFORM_BG, TOP_CLIENTS } from "@/lib/dashboard-data";
+import { TOP_CLIENTS } from "@/lib/dashboard-data";
 import { Card, SeeAllLink } from "./Card";
 
 export function TopClients() {
@@ -18,7 +18,6 @@ export function TopClients() {
             <span className="text-[14px] font-semibold text-[var(--ink)]">{c.name}</span>
             <span className="text-[12px] text-[var(--muted)]">{c.meta}</span>
           </div>
-          <span className={`size-[8px] shrink-0 rounded-full ${PLATFORM_BG[c.platform]}`} />
           <span className="text-[14px] font-semibold text-[var(--ink)]">{c.net}</span>
         </div>
       ))}

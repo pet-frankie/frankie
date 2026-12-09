@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { money } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { PRESET_SERVICES, STANDARD_FEES, UNITS, type Platform, type Unit } from "@/lib/seed";
-import { Button, Checkbox, FIELD, FieldLabel, PlatformDot, Rail, useDismiss } from "@/components/ui";
+import { Button, Checkbox, FIELD, FieldLabel, Rail, useDismiss } from "@/components/ui";
 
 const slug = (s: string) => s.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-") || "item";
 const SMALL_INPUT =
@@ -216,7 +216,6 @@ function PlatformPicker({
     <div ref={ref} className="relative flex flex-col gap-[6px]">
       <FieldLabel>Platform</FieldLabel>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className={`${FIELD} text-left font-medium`}>
-        <PlatformDot id={selected.id} />
         <span className="flex-1">{selected.name}</span>
         <Chevron className="size-[16px] text-[var(--muted)]" />
       </button>
@@ -234,7 +233,6 @@ function PlatformPicker({
                 p.id === selected.id ? "bg-[var(--menu-active)] font-semibold" : "font-medium hover:bg-[var(--hover)]"
               }`}
             >
-              <PlatformDot id={p.id} />
               {p.name}
               <span className="text-[12px] font-normal text-[var(--muted)]">{p.fee ? `${p.fee}% fee` : "No fee"}</span>
               <span className="flex-1" />

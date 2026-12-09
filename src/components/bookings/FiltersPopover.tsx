@@ -3,7 +3,7 @@
 import { Calendar, ChevronDown, ListFilter } from "lucide-react";
 import { useRef, useState } from "react";
 import type { Booking, Platform } from "@/lib/seed";
-import { Button, Checkbox, PlatformDot, useDismiss } from "@/components/ui";
+import { Button, Checkbox, useDismiss } from "@/components/ui";
 import { DATE_PRESETS, NO_FILTERS, applyFilters, presetRange, type Filters } from "./filters";
 
 const SECTION = "flex flex-col gap-[10px] border-b border-[var(--line)] px-[18px] py-[16px]";
@@ -113,7 +113,6 @@ export function FiltersPopover({
               return (
                 <div key={p.id} className="flex cursor-pointer items-center gap-[10px]" onClick={toggle}>
                   <Checkbox checked={on} onChange={toggle} label={p.name} />
-                  <PlatformDot id={p.id} />
                   <span className="text-[14px] text-[var(--ink)]">{p.name}</span>
                 </div>
               );

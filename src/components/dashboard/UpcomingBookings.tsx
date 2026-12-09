@@ -1,4 +1,4 @@
-import { PLATFORM_BG, UPCOMING, UPCOMING_TOTAL } from "@/lib/dashboard-data";
+import { UPCOMING, UPCOMING_TOTAL } from "@/lib/dashboard-data";
 import { Card, SeeAllLink } from "./Card";
 
 export function UpcomingBookings() {
@@ -22,7 +22,6 @@ export function UpcomingBookings() {
             <span className="text-[14px] font-semibold text-[var(--ink)]">{b.client}</span>
             <span className="text-[12px] text-[var(--muted)]">{b.service}</span>
           </div>
-          <span className={`size-[8px] shrink-0 rounded-full ${PLATFORM_BG[b.platform]}`} />
         </div>
       ))}
     </Card>

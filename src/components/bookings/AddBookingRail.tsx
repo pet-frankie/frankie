@@ -12,7 +12,6 @@ import {
   INPUT,
   Menu,
   MenuItem,
-  PlatformDot,
   PlatformPill,
   Rail,
   Switch,
@@ -288,7 +287,6 @@ export function AddBookingRail({
         <div ref={platformRef} className="relative flex flex-col gap-[6px]">
           <FieldLabel>Platform</FieldLabel>
           <button type="button" className={`${FIELD} text-left`} onClick={() => setPlatformMenu((o) => !o)} aria-expanded={platformMenu}>
-            {platform ? <PlatformDot id={platform.id} /> : null}
             <span className="flex-1">{platform?.name ?? "Pick a platform"}</span>
             <ChevronDown className="size-[16px] text-[var(--muted)]" />
           </button>
@@ -306,7 +304,6 @@ export function AddBookingRail({
                     setPlatformMenu(false);
                   }}
                 >
-                  <PlatformDot id={p.id} />
                   {p.name}
                   <span className="text-[12px] font-normal text-[var(--muted)]">{p.fee ? `${p.fee}% fee` : "No fee"}</span>
                 </MenuItem>

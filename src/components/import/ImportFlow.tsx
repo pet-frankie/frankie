@@ -26,7 +26,7 @@ import {
 } from "@/lib/importer";
 import { useStore } from "@/lib/store";
 import type { Booking } from "@/lib/seed";
-import { Button, PlatformDot } from "@/components/ui";
+import { Button } from "@/components/ui";
 
 type Step = "upload" | "map" | "review";
 
@@ -328,7 +328,6 @@ function MapStep({
                   </div>
                   <ArrowRight className="size-[15px] shrink-0 text-[var(--muted)]" />
                   <label className="relative flex w-[130px] items-center gap-[6px] rounded-[8px] border border-[var(--field-border)] py-[7px] pl-[10px] text-[13px] font-medium">
-                    <PlatformDot id={value} size="size-[7px]" />
                     <select
                       aria-label={`Platform for ${raw}`}
                       value={value}
@@ -474,7 +473,6 @@ function ReviewStep({
                 <td className="px-[8px]">{b.pet}</td>
                 <td className="px-[8px]">
                   <span className="flex items-center gap-[6px]">
-                    <PlatformDot id={b.platform} size="size-[7px]" />
                     {platforms.find((p) => p.id === b.platform)?.name}
                   </span>
                 </td>
