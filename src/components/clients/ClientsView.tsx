@@ -52,7 +52,7 @@ export function ClientsView() {
 
   const bookFor = (c: Client) => {
     requestBooking({ client: c.name });
-    router.push("/bookings");
+    router.push("/earnings");
   };
 
   return (

@@ -16,7 +16,7 @@ import {
 
 const NAV: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/bookings", label: "Bookings", icon: CalendarCheck, also: ["/import"] },
+  { href: "/earnings", label: "Earnings", icon: CalendarCheck, also: ["/import"] },
   { href: "/clients", label: "Clients", icon: Users },
 ];
 

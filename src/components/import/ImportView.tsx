@@ -9,10 +9,10 @@ export function ImportView() {
   const { requestBooking } = useStore();
   return (
     <ImportFlow
-      onDone={() => router.push("/bookings")}
+      onDone={() => router.push("/earnings")}
       onAddManually={() => {
         requestBooking({});
-        router.push("/bookings");
+        router.push("/earnings");
       }}
     />
   );

@@ -38,7 +38,7 @@ export function BookingsView() {
       ) : (
         <main className="flex flex-col gap-[28px] px-[40px] py-[32px]">
           <header className="flex flex-wrap items-end justify-between gap-[16px]">
-            <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Bookings</h1>
+            <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Earnings</h1>
             <div className="flex flex-wrap gap-[10px]">
               <Button variant="secondary" className="px-[14px] py-[10px]" onClick={() => setRail({ kind: "rates" })}>
                 <Tags className="size-[16px]" />

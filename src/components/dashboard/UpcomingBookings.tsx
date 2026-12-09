@@ -8,7 +8,7 @@ export function UpcomingBookings() {
         <h2 className="text-[16px] font-semibold text-[var(--ink)]">Next 7 days</h2>
         <div className="flex items-center gap-[12px]">
           <span className="text-[13px] font-semibold text-[var(--accent)]">{UPCOMING_TOTAL}</span>
-          <SeeAllLink href="/bookings" label="See all bookings" />
+          <SeeAllLink href="/earnings" label="See all bookings" />
         </div>
       </div>
 
