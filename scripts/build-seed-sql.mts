@@ -28,8 +28,8 @@ guard(
 guard("pets", `insert into pets (client_id, name, kind, meta, notes, sort) values\n  ${SEED_CLIENTS.flatMap((c) => c.pets.map((p, j) => row(c.id, p.name, p.kind, p.meta, p.notes, j))).join(",\n  ")}`);
 guard(
   "bookings",
-  `insert into bookings (id, start_date, end_date, client, pet, platform, service, price, fee_pct, start_time, end_time) values\n  ${SEED_BOOKINGS.map((b) =>
-    row(b.id, b.start, b.end, b.client, b.pet, b.platform, b.service, b.price, b.feePct, b.startTime, b.endTime),
+  `insert into bookings (id, start_date, end_date, client_id, client, pet, platform, service, price, fee_pct, start_time, end_time) values\n  ${SEED_BOOKINGS.map((b) =>
+    row(b.id, b.start, b.end, b.clientId, b.client, b.pet, b.platform, b.service, b.price, b.feePct, b.startTime, b.endTime),
   ).join(",\n  ")}`,
 );
 lines.push("commit;", "");

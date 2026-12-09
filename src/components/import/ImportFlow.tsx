@@ -25,7 +25,7 @@ import {
   type Table,
 } from "@/lib/importer";
 import { useStore } from "@/lib/store";
-import type { Booking } from "@/lib/seed";
+import type { NewBooking } from "@/lib/seed";
 import { Button } from "@/components/ui";
 
 type Step = "upload" | "map" | "review";
@@ -392,7 +392,7 @@ function ReviewStep({
   const { platforms, clients, addBookings, addClient, showToast } = useStore();
 
   const { bookings, skipped } = useMemo(() => {
-    const out: Omit<Booking, "id">[] = [];
+    const out: (Omit<NewBooking, "clientId"> & { client: string })[] = [];
     let skip = 0;
     const get = (r: (typeof table.rows)[number], k: FieldKey) => (mapping[k] >= 0 ? r[mapping[k]] : undefined);
     for (const r of table.rows) {
@@ -430,15 +430,21 @@ function ReviewStep({
   }, [table, mapping, rules, platforms]);
 
   const totalNet = bookings.reduce((s, b) => s + b.price * (1 - b.feePct / 100), 0);
-  const newClients = [...new Set(bookings.map((b) => b.client))].filter((n) => !clients.some((c) => c.name.toLowerCase() === n.toLowerCase()));
+  const key = (name: string) => name.trim().toLowerCase();
+  const newClients = [...new Map(bookings.map((b) => [key(b.client), b.client])).entries()]
+    .filter(([k]) => !clients.some((c) => key(c.name) === k))
+    .map(([, name]) => name);
 
   const importAll = () => {
+    // Link each booking to a client record: existing ones by name, new names get a new client.
+    const ids = new Map(clients.map((c) => [key(c.name), c.id]));
     newClients.forEach((name) => {
-      const first = bookings.find((b) => b.client === name)!;
+      const first = bookings.find((b) => key(b.client) === key(name))!;
       const [petName, kind = "Pet"] = first.pet.split("·").map((s) => s.trim());
-      addClient({ name, pets: first.pet === "—" ? [] : [{ name: petName!, kind }], platforms: [first.platform], since: "Dec 2026" });
+      const c = addClient({ name, pets: first.pet === "—" ? [] : [{ name: petName!, kind }], platforms: [first.platform], since: "Dec 2026" });
+      ids.set(key(name), c.id);
     });
-    addBookings(bookings);
+    addBookings(bookings.map(({ client, ...b }) => ({ ...b, clientId: ids.get(key(client))! })));
     showToast({ message: `Imported ${bookings.length} bookings` });
     onDone();
   };

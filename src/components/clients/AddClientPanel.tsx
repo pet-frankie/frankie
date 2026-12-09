@@ -13,45 +13,59 @@ type PetDraft = { key: number; name: string; type: string; details: string; note
 let petKey = 0;
 const newPet = (): PetDraft => ({ key: ++petKey, name: "", type: "", details: "", notes: "", open: true });
 
+/** New client form; pass `initial` to edit an existing client instead. */
 export function AddClientPanel({
+  initial,
   onClose,
   onAdded,
   onOpenExisting,
   onBook,
 }: {
+  initial?: Client;
   onClose: () => void;
   onAdded: (c: Client) => void;
   onOpenExisting: (c: Client) => void;
   onBook: (c: Client) => void;
 }) {
-  const { platforms, clients, bookings, addClient, showToast } = useStore();
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [platformIds, setPlatformIds] = useState<string[]>(platforms[0] ? [platforms[0].id] : []);
-  const [pets, setPets] = useState<PetDraft[]>(() => [newPet()]);
+  const { platforms, clients, bookings, addClient, updateClient, showToast } = useStore();
+  const [name, setName] = useState(initial?.name ?? "");
+  const [phone, setPhone] = useState(initial?.phone ?? "");
+  const [email, setEmail] = useState(initial?.email ?? "");
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const [platformIds, setPlatformIds] = useState<string[]>(initial?.platforms ?? (platforms[0] ? [platforms[0].id] : []));
+  const [pets, setPets] = useState<PetDraft[]>(() =>
+    initial
+      ? initial.pets.length
+        ? initial.pets.map((p) => ({ key: ++petKey, name: p.name, type: p.kind === "Pet" ? "" : p.kind, details: p.meta ?? "", notes: p.notes ?? "", open: false }))
+        : [newPet()]
+      : [newPet()],
+  );
   const [error, setError] = useState("");
 
   const firstName = name.trim().split(/\s+/)[0] || "this client";
-  const match = clients.find((c) => c.name.toLowerCase() === name.trim().toLowerCase());
+  const match = clients.find((c) => c.id !== initial?.id && c.name.toLowerCase() === name.trim().toLowerCase());
   const matchStats = match ? clientStats(match, bookings) : null;
 
   const updatePet = (key: number, patch: Partial<PetDraft>) => setPets((ps) => ps.map((p) => (p.key === key ? { ...p, ...patch } : p)));
 
   const save = (thenBook: boolean) => {
     if (!name.trim()) return setError("Add the client's name.");
-    const c = addClient({
+    const details = {
       name: name.trim(),
       pets: pets
         .filter((p) => p.name.trim())
         .map((p) => ({ name: p.name.trim(), kind: p.type || "Pet", meta: p.details.trim() || undefined, notes: p.notes.trim() || undefined })),
       platforms: platformIds,
-      since: "Dec 2026",
       phone: phone.trim() || undefined,
       email: email.trim() || undefined,
       address: address.trim() || undefined,
-    });
+    };
+    if (initial) {
+      const c = updateClient(initial.id, details);
+      showToast({ message: `${c.name} updated` });
+      return onAdded(c);
+    }
+    const c = addClient({ ...details, since: "Dec 2026" });
     if (thenBook) return onBook(c);
     showToast({ message: `${c.name} added`, action: { label: "Add booking", onClick: () => onBook(c) } });
     onAdded(c);
@@ -59,18 +73,20 @@ export function AddClientPanel({
 
   return (
     <Rail
-      title="New client"
+      title={initial ? "Edit client" : "New client"}
       onClose={onClose}
       footer={
         <>
           <Button variant="secondary" className="px-[16px] py-[10px]" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="secondary" className="px-[16px] py-[10px]" onClick={() => save(true)}>
-            Save &amp; add booking
-          </Button>
+          {!initial && (
+            <Button variant="secondary" className="px-[16px] py-[10px]" onClick={() => save(true)}>
+              Save &amp; add booking
+            </Button>
+          )}
           <Button className="px-[18px] py-[10px]" onClick={() => save(false)}>
-            Save client
+            {initial ? "Save changes" : "Save client"}
           </Button>
         </>
       }
@@ -81,7 +97,7 @@ export function AddClientPanel({
           <div className="flex flex-col gap-[6px]">
             <FieldLabel htmlFor="cl-name">Name</FieldLabel>
             <label className={FIELD}>
-              <input id="cl-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Jordan Lee" className={INPUT} />
+              <input id="cl-name" autoFocus={!initial} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Jordan Lee" className={INPUT} />
             </label>
             {match && matchStats && (
               <>
@@ -280,7 +296,7 @@ function PetCard({ pet, onChange, onRemove }: { pet: PetDraft; onChange: (p: Par
                   className={`w-full appearance-none bg-transparent outline-none ${pet.type ? "" : "text-[var(--muted)]"}`}
                 >
                   <option value="">Choose</option>
-                  {PET_TYPES.map((t) => (
+                  {(PET_TYPES.includes(pet.type) || !pet.type ? PET_TYPES : [...PET_TYPES, pet.type]).map((t) => (
                     <option key={t}>{t}</option>
                   ))}
                 </select>

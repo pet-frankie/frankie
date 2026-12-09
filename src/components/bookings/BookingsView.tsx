@@ -13,7 +13,7 @@ import { RatesRail } from "./RatesRail";
 import { SummaryStrip } from "./SummaryStrip";
 import { NO_FILTERS, applyFilters } from "./filters";
 
-type RailState = { kind: "add"; booking?: Booking; client?: string } | { kind: "rates" } | null;
+type RailState = { kind: "add"; booking?: Booking; clientId?: string } | { kind: "rates" } | null;
 
 export function BookingsView() {
   const { bookings, platforms, bookingRequest, clearBookingRequest } = useStore();
@@ -23,7 +23,7 @@ export function BookingsView() {
 
   // A request from another page (e.g. "New booking for Jordan" on Clients) opens the rail.
   const active: RailState =
-    rail ?? (bookingRequest ? (bookingRequest.rates ? { kind: "rates" } : { kind: "add", client: bookingRequest.client }) : null);
+    rail ?? (bookingRequest ? (bookingRequest.rates ? { kind: "rates" } : { kind: "add", clientId: bookingRequest.clientId }) : null);
   const close = () => {
     setRail(null);
     clearBookingRequest();
@@ -35,9 +35,9 @@ export function BookingsView() {
   const panel =
     active?.kind === "add" ? (
       <AddBookingRail
-        key={active.booking?.id ?? active.client ?? "new"}
+        key={active.booking?.id ?? active.clientId ?? "new"}
         initial={active.booking}
-        prefillClient={active.client}
+        prefillClientId={active.clientId}
         onClose={close}
       />
     ) : active?.kind === "rates" ? (

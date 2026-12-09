@@ -21,7 +21,7 @@ export type BookingRow = {
   id: string;
   start_date: string;
   end_date: string | null;
-  client: string;
+  client_id: string | null;
   pet: string;
   platform: string;
   service: string;
@@ -72,7 +72,8 @@ export function toBooking(b: BookingRow): Booking {
     id: b.id,
     start: b.start_date,
     end: opt(b.end_date),
-    client: b.client,
+    clientId: b.client_id ?? "",
+    client: "",
     pet: b.pet,
     platform: b.platform,
     service: b.service,
@@ -88,7 +89,7 @@ export function fromBooking(b: Booking): BookingRow {
     id: b.id,
     start_date: b.start,
     end_date: b.end ?? null,
-    client: b.client,
+    client_id: b.clientId,
     pet: b.pet,
     platform: b.platform,
     service: b.service,
@@ -99,10 +100,10 @@ export function fromBooking(b: Booking): BookingRow {
   };
 }
 
-const BOOKING_COLUMNS: Record<keyof Omit<Booking, "id">, keyof BookingRow> = {
+const BOOKING_COLUMNS: Record<keyof Omit<Booking, "id" | "client">, keyof BookingRow> = {
   start: "start_date",
   end: "end_date",
-  client: "client",
+  clientId: "client_id",
   pet: "pet",
   platform: "platform",
   service: "service",

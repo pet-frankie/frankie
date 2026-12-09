@@ -10,6 +10,7 @@ import {
   Mail,
   MapPin,
   PawPrint,
+  Pencil,
   Phone,
   Rabbit,
   Search,
@@ -17,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dateRange, daysBetween, money, shortDate } from "@/lib/format";
 import { clientStats, initials, net, platformName, useStore, type ClientStats } from "@/lib/store";
 import type { Client } from "@/lib/seed";
@@ -44,12 +45,17 @@ const PET_ICONS: Record<string, typeof Dog> = { dog: Dog, dogs: Dog, cat: Cat, b
 
 export function ClientsView() {
   const router = useRouter();
-  const { clients, bookings, platforms, requestBooking } = useStore();
+  const { clients, bookings, platforms, requestBooking, clientRequest, requestClient } = useStore();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>("net");
   const [sources, setSources] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Opens a client handed over from another page, e.g. one just created from a booking.
+  const [selectedId, setSelectedId] = useState<string | null>(clientRequest);
+  useEffect(() => {
+    if (clientRequest) requestClient(null);
+  }, [clientRequest, requestClient]);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const q = query.trim().toLowerCase();
   const rows = clients
@@ -62,7 +68,7 @@ export function ClientsView() {
   const selected = rows.find((r) => r.c.id === selectedId);
 
   const bookFor = (c: Client) => {
-    requestBooking({ client: c.name });
+    requestBooking({ clientId: c.id });
     router.push("/earnings");
   };
 
@@ -82,8 +88,26 @@ export function ClientsView() {
         bookFor(c);
       }}
     />
+  ) : selected && editing ? (
+    <AddClientPanel
+      key={selected.c.id}
+      initial={selected.c}
+      onClose={() => setEditing(false)}
+      onAdded={() => setEditing(false)}
+      onOpenExisting={(c) => {
+        setEditing(false);
+        setSelectedId(c.id);
+      }}
+      onBook={() => setEditing(false)}
+    />
   ) : selected ? (
-    <ClientDetail client={selected.c} stats={selected.s} onBook={() => bookFor(selected.c)} onClose={() => setSelectedId(null)} />
+    <ClientDetail
+      client={selected.c}
+      stats={selected.s}
+      onBook={() => bookFor(selected.c)}
+      onEdit={() => setEditing(true)}
+      onClose={() => setSelectedId(null)}
+    />
   ) : null;
 
   return (
@@ -169,6 +193,7 @@ export function ClientsView() {
                     type="button"
                     onClick={() => {
                       setAdding(false);
+                      setEditing(false);
                       setSelectedId(selectedId === c.id ? null : c.id);
                     }}
                     aria-current={selected?.c.id === c.id}
@@ -250,11 +275,13 @@ function ClientDetail({
   client,
   stats,
   onBook,
+  onEdit,
   onClose,
 }: {
   client: Client;
   stats: ClientStats;
   onBook: () => void;
+  onEdit: () => void;
   onClose: () => void;
 }) {
   const { platforms } = useStore();
@@ -280,11 +307,20 @@ function ClientDetail({
                 {client.since && <span className="text-[12px] text-[var(--muted)]">Client since {client.since}</span>}
               </div>
             </div>
-            <button type="button" onClick={onClose} aria-label="Close client details" className="rounded-[6px] p-[4px] text-[var(--muted)] hover:bg-[var(--hover)]">
+            <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`Edit ${client.name}`}
+            className="flex items-center gap-[6px] rounded-[7px] border border-[var(--field-border)] px-[10px] py-[5px] text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--hover)]"
+          >
+            <Pencil className="size-[13px]" />
+            Edit
+          </button>
+          <button type="button" onClick={onClose} aria-label="Close client details" className="rounded-[6px] p-[4px] text-[var(--muted)] hover:bg-[var(--hover)]">
               <X className="size-[18px]" />
             </button>
           </div>
-          {contacts.length > 0 && (
+          {contacts.length > 0 ? (
             <div className="flex flex-col gap-[8px]">
               {contacts.map(([Icon, v]) => (
                 <span key={v} className="flex items-center gap-[10px] text-[13px] text-[var(--ink)]">
@@ -293,6 +329,13 @@ function ClientDetail({
                 </span>
               ))}
             </div>
+          ) : (
+            <p className="text-[13px] text-[var(--muted)]">
+              No contact details yet.{" "}
+              <button type="button" onClick={onEdit} className="font-semibold text-[var(--accent)] hover:underline">
+                Add phone, email or address
+              </button>
+            </p>
           )}
         </div>
 
@@ -311,7 +354,14 @@ function ClientDetail({
 
         <div className="flex flex-col gap-[10px] border-b border-[var(--line)] px-[24px] py-[18px]">
           <h3 className="text-[14px] font-bold text-[var(--ink)]">Pets</h3>
-          {client.pets.length === 0 && <p className="text-[13px] text-[var(--muted)]">No pets added yet.</p>}
+          {client.pets.length === 0 && (
+            <p className="text-[13px] text-[var(--muted)]">
+              No pets added yet.{" "}
+              <button type="button" onClick={onEdit} className="font-semibold text-[var(--accent)] hover:underline">
+                Add a pet
+              </button>
+            </p>
+          )}
           {client.pets.map((p) => {
             const Icon = PET_ICONS[p.kind.toLowerCase()] ?? PawPrint;
             return (

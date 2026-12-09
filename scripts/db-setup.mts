@@ -37,9 +37,9 @@ if (Number(rows[0].n) > 0) {
   }
   for (const b of SEED_BOOKINGS)
     await client.query(
-      `insert into bookings (id, start_date, end_date, client, pet, platform, service, price, fee_pct, start_time, end_time)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [b.id, b.start, b.end ?? null, b.client, b.pet, b.platform, b.service, b.price, b.feePct, b.startTime ?? null, b.endTime ?? null],
+      `insert into bookings (id, start_date, end_date, client_id, client, pet, platform, service, price, fee_pct, start_time, end_time)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+      [b.id, b.start, b.end ?? null, b.clientId, b.client, b.pet, b.platform, b.service, b.price, b.feePct, b.startTime ?? null, b.endTime ?? null],
     );
   await client.query("commit");
   console.log(`seeded ${SEED_PLATFORMS.length} platforms, ${SEED_CLIENTS.length} clients, ${SEED_BOOKINGS.length} bookings`);

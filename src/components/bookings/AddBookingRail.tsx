@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar, ChevronDown, Clock3, PiggyBank, Search, UserPlus, WandSparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { TIMES, TODAY, addDays, daysBetween, longDate, money, shortDate } from "@/lib/format";
 import { initials, useStore, clientStats } from "@/lib/store";
@@ -43,17 +44,18 @@ const AutoTag = () => (
 
 export function AddBookingRail({
   initial,
-  prefillClient,
+  prefillClientId,
   onClose,
 }: {
   initial?: Booking;
-  prefillClient?: string;
+  prefillClientId?: string;
   onClose: () => void;
 }) {
-  const { platforms, clients, bookings, addBookings, updateBooking, addClient, showToast } = useStore();
+  const router = useRouter();
+  const { platforms, clients, bookings, addBookings, updateBooking, addClient, showToast, requestClient } = useStore();
 
   const prefill = useMemo(() => {
-    const c = clients.find((x) => x.name === (initial?.client ?? prefillClient));
+    const c = clients.find((x) => x.id === (initial?.clientId ?? prefillClientId));
     return c ? pickClient(c) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -64,6 +66,7 @@ export function AddBookingRail({
     const service =
       platform?.services.find((s) => s.name === stats.lastService)?.name ?? platform?.services[0]?.name ?? "";
     return {
+      id: c.id,
       client: c.name,
       pet: c.pets[0] ? `${c.pets[0].name} · ${c.pets[0].kind}` : "",
       platform: platform?.id ?? "",
@@ -72,6 +75,7 @@ export function AddBookingRail({
   }
 
   const [client, setClient] = useState(initial?.client ?? prefill?.client ?? "");
+  const [clientId, setClientId] = useState<string | null>(initial?.clientId ?? prefill?.id ?? null);
   const [knownClient, setKnownClient] = useState(Boolean(initial || prefill));
   const [suggestOpen, setSuggestOpen] = useState(false);
   const [pet, setPet] = useState(initial?.pet ?? prefill?.pet ?? "");
@@ -115,6 +119,7 @@ export function AddBookingRail({
   const choose = (c: Client) => {
     const p = pickClient(c);
     setClient(p.client);
+    setClientId(p.id);
     setPet(p.pet);
     setPlatformId(p.platform);
     setService(p.service);
@@ -131,14 +136,25 @@ export function AddBookingRail({
     if (!service) return setError(`Add a service for ${platform.name} in Service rates first.`);
     if (end < start) return setError("The end date is before the start date.");
 
+    // Link to the picked client, or an existing one with the same name; otherwise create a new client record.
     const name = client.trim();
-    if (!clients.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+    let id = clientId ?? clients.find((c) => c.name.toLowerCase() === name.toLowerCase())?.id;
+    const isNew = !id;
+    if (!id) {
       const [petName, kind = "Pet"] = pet.split("·").map((s) => s.trim());
-      addClient({ name, pets: [{ name: petName!, kind }], platforms: [platform.id], since: "Dec 2026" });
+      id = addClient({ name, pets: [{ name: petName!, kind }], platforms: [platform.id], since: "Dec 2026" }).id;
     }
+    const newClientId = id;
+    const openNewClient = {
+      label: "Add details",
+      onClick: () => {
+        requestClient(newClientId);
+        router.push("/clients");
+      },
+    };
 
     const base = {
-      client: name,
+      clientId: id,
       pet: pet.trim(),
       platform: platform.id,
       service,
@@ -152,7 +168,7 @@ export function AddBookingRail({
 
     if (initial) {
       updateBooking(initial.id, base);
-      showToast({ message: "Booking updated" });
+      showToast(isNew ? { message: `Booking updated · ${name} added as a new client`, action: openNewClient } : { message: "Booking updated" });
     } else {
       const count = repeatOn ? repeatCount : 1;
       addBookings(
@@ -162,7 +178,8 @@ export function AddBookingRail({
           end: base.end ? addDays(base.end, i * every * 7) : undefined,
         })),
       );
-      showToast({ message: count > 1 ? `${count} bookings added` : `Booking added for ${name}` });
+      const added = count > 1 ? `${count} bookings added` : `Booking added for ${name}`;
+      showToast(isNew ? { message: `${added} · new client created`, action: openNewClient } : { message: added });
     }
     onClose();
   };
@@ -198,6 +215,7 @@ export function AddBookingRail({
                 value={client}
                 onChange={(e) => {
                   setClient(e.target.value);
+                  setClientId(null);
                   setKnownClient(false);
                   setSuggestOpen(true);
                 }}
@@ -206,6 +224,12 @@ export function AddBookingRail({
                 className={INPUT}
               />
             </label>
+            {!suggestOpen && q && !clientId && !clients.some((c) => c.name.toLowerCase() === q) && (
+              <span className="flex items-center gap-[6px] text-[12px] text-[var(--accent)]">
+                <UserPlus className="size-[13px]" />
+                New client · add their details on the Clients page later
+              </span>
+            )}
             {suggestOpen && q && (
               <div className="absolute top-[calc(100%+6px)] left-0 z-30 flex w-[472px] max-w-[calc(100vw-48px)] flex-col rounded-[10px] bg-[var(--surface)] p-[6px] shadow-[0_10px_28px_#0000001F] ring-1 ring-[var(--line)]">
                 {matches.length > 0 && (

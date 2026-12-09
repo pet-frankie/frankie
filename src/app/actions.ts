@@ -35,7 +35,7 @@ function validBooking(b: Partial<Booking>, partial = false) {
   return (
     need("start", isDate) &&
     (!("end" in b) || optional(b.end, isDate)) &&
-    need("client", (v) => isStr(v, 200) && (v as string).trim() !== "") &&
+    need("clientId", (v) => isStr(v, 100) && (v as string) !== "") &&
     need("pet", (v) => isStr(v, 200)) &&
     need("platform", (v) => isStr(v, 100)) &&
     need("service", (v) => isStr(v, 200)) &&
@@ -78,11 +78,8 @@ export async function deleteBookings(ids: string[]) {
   if (error) fail("delete bookings", error.message);
 }
 
-export async function createClient(c: Client) {
-  const auth = await session();
-  if (!auth) return;
-  const { s, userId } = auth;
-  const ok =
+function validClient(c: Client) {
+  return (
     isStr(c.id, 100) &&
     isStr(c.name, 200) &&
     c.name.trim() !== "" &&
@@ -91,8 +88,24 @@ export async function createClient(c: Client) {
     [c.since, c.phone, c.email, c.address].every((v) => optional(v, (x) => isStr(x))) &&
     Array.isArray(c.pets) &&
     c.pets.length <= 50 &&
-    c.pets.every((p) => isStr(p.name, 200) && isStr(p.kind, 50) && optional(p.meta, (x) => isStr(x)) && optional(p.notes, (x) => isStr(x, 2000)));
-  if (!ok) fail("add client", "invalid client");
+    c.pets.every((p) => isStr(p.name, 200) && isStr(p.kind, 50) && optional(p.meta, (x) => isStr(x)) && optional(p.notes, (x) => isStr(x, 2000)))
+  );
+}
+
+async function replacePets(s: NonNullable<Awaited<ReturnType<typeof session>>>["s"], userId: string, c: Client) {
+  const { error: clearError } = await s.from("pets").delete().eq("client_id", c.id).eq("user_id", userId);
+  if (clearError) fail("save pets", clearError.message);
+  if (!c.pets.length) return;
+  const pets = c.pets.map((p, sort) => ({ user_id: userId, client_id: c.id, name: p.name, kind: p.kind, meta: p.meta ?? null, notes: p.notes ?? null, sort }));
+  const { error } = await s.from("pets").insert(pets);
+  if (error) fail("save pets", error.message);
+}
+
+export async function createClient(c: Client) {
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
+  if (!validClient(c)) fail("add client", "invalid client");
 
   const { error } = await s.from("clients").insert({
     user_id: userId,
@@ -105,11 +118,21 @@ export async function createClient(c: Client) {
     address: c.address ?? null,
   });
   if (error) fail("add client", error.message);
-  if (c.pets.length) {
-    const pets = c.pets.map((p, sort) => ({ user_id: userId, client_id: c.id, name: p.name, kind: p.kind, meta: p.meta ?? null, notes: p.notes ?? null, sort }));
-    const { error: petError } = await s.from("pets").insert(pets);
-    if (petError) fail("add pets", petError.message);
-  }
+  await replacePets(s, userId, c);
+}
+
+export async function updateClient(c: Client) {
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
+  if (!validClient(c)) fail("update client", "invalid client");
+  const { error } = await s
+    .from("clients")
+    .update({ name: c.name, platforms: c.platforms, phone: c.phone ?? null, email: c.email ?? null, address: c.address ?? null })
+    .eq("id", c.id)
+    .eq("user_id", userId);
+  if (error) fail("update client", error.message);
+  await replacePets(s, userId, c);
 }
 
 export async function savePlatforms(platforms: Platform[]) {

@@ -11,8 +11,10 @@ import {
   Percent,
   Search,
   Trash2,
+  UserPlus,
   X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { TIMES, dateRange, fee, money } from "@/lib/format";
 import { net, type Booking, type Platform } from "@/lib/seed";
@@ -31,7 +33,7 @@ const COLS = {
   more: "w-[40px] shrink-0 px-[8px]",
 };
 
-type EditField = "client" | "pet" | "price" | "fee" | "net";
+type EditField = "pet" | "price" | "fee" | "net";
 
 export function BookingsTable({
   rows,
@@ -50,7 +52,8 @@ export function BookingsTable({
   setFilters: (f: Filters) => void;
   onEdit: (b: Booking) => void;
 }) {
-  const { platforms, updateBooking, deleteBookings, addBookings, showToast } = useStore();
+  const router = useRouter();
+  const { platforms, updateBooking, deleteBookings, addBookings, showToast, addClient, requestClient } = useStore();
   const [selected, setSelected] = useState<string[]>([]);
   const [editing, setEditing] = useState<{ id: string; field: EditField } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -73,7 +76,7 @@ export function BookingsTable({
     setEditing(null);
     const value = raw.trim();
     if (!value) return;
-    if (field === "client" || field === "pet") {
+    if (field === "pet") {
       if (value !== b[field]) save(b, { [field]: value });
       return;
     }
@@ -257,14 +260,24 @@ export function BookingsTable({
                     />
                   </div>
                   <DateCell booking={b} className={COLS.date} onSave={(patch) => save(b, patch)} />
-                  <EditableCell
-                    className={`${COLS.client} font-semibold`}
-                    value={b.client}
-                    editing={isEditing && editing?.field === "client"}
-                    onStart={() => setEditing({ id: b.id, field: "client" })}
-                    onCommit={(v) => commit(b, "client", v)}
-                    onCancel={() => setEditing(null)}
-                    label="client"
+                  <ClientCell
+                    booking={b}
+                    className={COLS.client}
+                    onPick={(clientId) => clientId !== b.clientId && save(b, { clientId })}
+                    onCreate={(name) => {
+                      const c = addClient({ name, pets: [], platforms: [b.platform], since: "Dec 2026" });
+                      save(b, { clientId: c.id });
+                      showToast({
+                        message: `${name} added as a new client`,
+                        action: {
+                          label: "Add details",
+                          onClick: () => {
+                            requestClient(c.id);
+                            router.push("/clients");
+                          },
+                        },
+                      });
+                    }}
                   />
                   <EditableCell
                     className={COLS.pet}
@@ -599,6 +612,113 @@ function PlatformCell({
             </MenuItem>
           ))}
         </Menu>
+      )}
+    </div>
+  );
+}
+
+/** Client column: pick an existing client, or create a new client record from the typed name. */
+function ClientCell({
+  booking: b,
+  className,
+  onPick,
+  onCreate,
+}: {
+  booking: Booking;
+  className: string;
+  onPick: (clientId: string) => void;
+  onCreate: (name: string) => void;
+}) {
+  const { clients } = useStore();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, () => setOpen(false), open);
+
+  const q = query.trim().toLowerCase();
+  const matches = (q ? clients.filter((c) => c.name.toLowerCase().includes(q)) : clients).slice(0, 6);
+  const exact = clients.some((c) => c.name.toLowerCase() === q);
+  const pick = (id: string) => {
+    setOpen(false);
+    onPick(id);
+  };
+  const create = () => {
+    setOpen(false);
+    onCreate(query.trim());
+  };
+
+  return (
+    <div ref={ref} className={`relative flex items-center ${className}`}>
+      <button
+        type="button"
+        onClick={() => {
+          setQuery(b.client);
+          setOpen((o) => !o);
+        }}
+        aria-label={`Change client: ${b.client}`}
+        aria-expanded={open}
+        className={`-mx-[8px] flex min-w-0 max-w-full items-center gap-[6px] rounded-[6px] px-[8px] py-[6px] font-semibold group-hover:bg-[var(--hover)] ${
+          open ? "bg-[var(--surface)] ring-1 ring-[var(--accent)]" : "hover:bg-[var(--hover)]"
+        }`}
+      >
+        <span className="truncate">{b.client}</span>
+        <Pencil className="size-[13px] shrink-0 text-[var(--muted)] opacity-0 group-hover:opacity-100" />
+      </button>
+      {open && (
+        <div className="absolute top-[calc(100%+4px)] left-0 z-30 flex w-[280px] flex-col rounded-[10px] bg-[var(--surface)] p-[6px] shadow-[0_10px_28px_#0000001F] ring-1 ring-[var(--line)]">
+          <label className="flex items-center gap-[8px] rounded-[7px] border border-[var(--accent)] px-[10px] py-[7px]">
+            <Search className="size-[14px] text-[var(--muted)]" />
+            <input
+              autoFocus
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onFocus={(e) => e.target.select()}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  setOpen(false);
+                }
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  const first = clients.find((c) => c.name.toLowerCase() === q) ?? matches[0];
+                  if (first && (exact || !q)) pick(first.id);
+                  else if (q) create();
+                }
+              }}
+              aria-label="Search clients"
+              placeholder="Search or add client"
+              className="min-w-0 flex-1 bg-transparent text-[14px] font-normal outline-none placeholder:text-[var(--muted)]"
+            />
+          </label>
+          <div className="flex max-h-[240px] flex-col overflow-y-auto pt-[4px]">
+            {matches.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => pick(c.id)}
+                className={`flex items-center justify-between gap-[8px] rounded-[7px] px-[10px] py-[8px] text-left text-[14px] text-[var(--ink)] hover:bg-[var(--hover)] ${
+                  c.id === b.clientId ? "font-semibold" : "font-normal"
+                }`}
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="truncate">{c.name}</span>
+                  {c.pets[0] && <span className="truncate text-[12px] text-[var(--muted)]">{c.pets.map((p) => p.name).join(", ")}</span>}
+                </span>
+                {c.id === b.clientId && <Check className="size-[15px] shrink-0 text-[var(--accent)]" />}
+              </button>
+            ))}
+          </div>
+          {q && !exact && (
+            <button
+              type="button"
+              onClick={create}
+              className="mt-[4px] flex items-center gap-[8px] rounded-[7px] border-t border-[var(--line)] px-[10px] pt-[10px] pb-[8px] text-left text-[14px] font-semibold text-[var(--accent)] hover:bg-[var(--hover)]"
+            >
+              <UserPlus className="size-[15px] shrink-0" />
+              <span className="truncate">Add “{query.trim()}” as a new client</span>
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

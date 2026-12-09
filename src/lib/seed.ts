@@ -8,6 +8,9 @@ export type Booking = {
   id: string;
   start: string;
   end?: string;
+  /** The client record this booking belongs to. */
+  clientId: string;
+  /** Display name, filled in from the client record. */
   client: string;
   pet: string;
   platform: string;
@@ -17,6 +20,9 @@ export type Booking = {
   startTime?: string;
   endTime?: string;
 };
+
+/** A booking as created or edited; the display name comes from the client record. */
+export type NewBooking = Omit<Booking, "id" | "client">;
 
 export type Pet = { name: string; kind: string; meta?: string; notes?: string };
 
@@ -81,7 +87,7 @@ export const SEED_PLATFORMS: Platform[] = [
 ];
 
 let n = 0;
-const b = (x: Omit<Booking, "id">): Booking => ({ id: `seed-${++n}`, ...x });
+const b = (x: Omit<Booking, "id" | "clientId">): Booking => ({ id: `seed-${++n}`, clientId: x.client.toLowerCase().replace(/\s+/g, "-"), ...x });
 
 export const SEED_BOOKINGS: Booking[] = [
   b({ start: "2026-12-02", end: "2026-12-05", client: "Jordan Lee", pet: "Biscuit · Dog", platform: "rover", service: "Boarding", price: 240, feePct: 20 }),
@@ -133,7 +139,7 @@ const CLIENT_SEEDS: ClientSeed[] = [
 export const net = (bk: Booking) => bk.price - (bk.price * bk.feePct) / 100;
 
 export const SEED_CLIENTS: Client[] = CLIENT_SEEDS.map(({ lifetimeNet, lifetimeBookings, ...c }) => {
-  const own = SEED_BOOKINGS.filter((bk) => bk.client === c.name);
+  const own = SEED_BOOKINGS.filter((bk) => bk.clientId === c.id);
   return {
     ...c,
     pastNet: lifetimeNet - own.reduce((s, bk) => s + net(bk), 0),

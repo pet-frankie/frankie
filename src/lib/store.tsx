@@ -3,12 +3,12 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
 import * as actions from "@/app/actions";
 import { initials } from "./format";
-import { net, type Booking, type Client, type Platform } from "./seed";
+import { net, type Booking, type Client, type NewBooking, type Platform } from "./seed";
 
 export type Toast = { message: string; action?: { label: string; onClick: () => void }; error?: boolean };
 
 /** A panel another page wants the Earnings page to open: Add booking (optionally for a client) or Service rates. */
-export type BookingDraftRequest = { client?: string; rates?: boolean };
+export type BookingDraftRequest = { clientId?: string; rates?: boolean };
 
 export type InitialData = {
   platforms: Platform[];
@@ -26,11 +26,16 @@ type Store = {
   platforms: Platform[];
   setPlatforms: (p: Platform[]) => void;
   bookings: Booking[];
-  addBookings: (b: Omit<Booking, "id">[]) => void;
+  addBookings: (b: NewBooking[]) => void;
   updateBooking: (id: string, patch: Partial<Booking>) => void;
   deleteBookings: (ids: string[]) => void;
   clients: Client[];
   addClient: (c: Omit<Client, "id" | "pastNet" | "pastBookings">) => Client;
+  updateClient: (id: string, c: Omit<Client, "id" | "pastNet" | "pastBookings" | "since">) => Client;
+  clientName: (id: string) => string;
+  /** A client the Clients page should open, e.g. right after one is created from a booking. */
+  clientRequest: string | null;
+  requestClient: (id: string | null) => void;
   toast: Toast | null;
   showToast: (t: Toast) => void;
   dismissToast: () => void;
@@ -45,10 +50,11 @@ const newId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
 
 export function StoreProvider({ initial, children }: { initial: InitialData; children: ReactNode }) {
   const [platforms, setPlatformsState] = useState(initial.platforms);
-  const [bookings, setBookings] = useState(initial.bookings);
+  const [rawBookings, setBookings] = useState(initial.bookings);
   const [clients, setClients] = useState(initial.clients);
   const [toast, setToast] = useState<Toast | null>(null);
   const [bookingRequest, setBookingRequest] = useState<BookingDraftRequest | null>(null);
+  const [clientRequest, setClientRequest] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const showToast = useCallback((t: Toast) => {
@@ -77,6 +83,13 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
     [persist],
   );
 
+  // Names come from the client record, so renaming a client updates every booking.
+  const clientNames = useMemo(() => new Map(clients.map((c) => [c.id, c.name])), [clients]);
+  const bookings = useMemo(
+    () => rawBookings.map((b) => ({ ...b, client: clientNames.get(b.clientId) ?? "Unknown client" })),
+    [rawBookings, clientNames],
+  );
+
   const value = useMemo<Store>(
     () => ({
       persisted: initial.persisted,
@@ -88,7 +101,7 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
       },
       bookings,
       addBookings: (list) => {
-        const withIds = list.map((x) => ({ ...x, id: newId("bk") }));
+        const withIds: Booking[] = list.map((x) => ({ ...x, id: newId("bk"), client: "" }));
         setBookings((prev) => [...prev, ...withIds]);
         persist(actions.saveBookings(withIds));
       },
@@ -102,6 +115,16 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
       },
       clients,
       addClient,
+      updateClient: (id, details) => {
+        const current = clients.find((c) => c.id === id)!;
+        const next: Client = { ...current, ...details };
+        setClients((prev) => prev.map((c) => (c.id === id ? next : c)));
+        persist(actions.updateClient(next));
+        return next;
+      },
+      clientName: (id) => clientNames.get(id) ?? "Unknown client",
+      clientRequest,
+      requestClient: setClientRequest,
       toast,
       showToast,
       dismissToast: () => setToast(null),
@@ -109,7 +132,7 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
       requestBooking: setBookingRequest,
       clearBookingRequest: () => setBookingRequest(null),
     }),
-    [initial.persisted, initial.user, platforms, bookings, clients, addClient, toast, showToast, bookingRequest, persist],
+    [initial.persisted, initial.user, platforms, bookings, clients, clientNames, addClient, toast, showToast, bookingRequest, clientRequest, persist],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
@@ -140,7 +163,7 @@ export type ClientStats = {
 
 export function clientStats(client: Client, bookings: Booking[]): ClientStats {
   const own = bookings
-    .filter((b) => b.client === client.name)
+    .filter((b) => b.clientId === client.id)
     .sort((a, b) => b.start.localeCompare(a.start));
   return {
     net: client.pastNet + own.reduce((s, b) => s + net(b), 0),
