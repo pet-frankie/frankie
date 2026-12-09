@@ -20,6 +20,29 @@
   --chip: #eef1ef;
   --popover-muted: #c9d1cc;
 
+  --rover-soft: #1a6b4314;
+  --wag-soft: #94620014;
+  --private-soft: #3347d614;
+  --other: #5e6a64;
+  --other-soft: #5e6a6414;
+  --rover-light: #4fb07e;
+  --wag-light: #e0a019;
+  --private-light: #8fa0ff;
+  --other-light: #c9d1cc;
+  --danger: #b42318;
+  --hover: #f6f8f7;
+  --selected: #eef6f1;
+  --table-head: #fafbfa;
+  --chip-neutral: #eceFed;
+  --badge: #e9edea;
+  --field-disabled: #f3f5f4;
+  --menu-active: #f3f7f5;
+  --summary-line: #b9d8c6;
+  --toast-action: #7fd3a4;
+  --tip-muted: #d5dcd8;
+  --filter-active: #f3f9f5;
+  --overlay: #16201b40;
+
   --service-boarding: #1a6b43;
   --service-house-sitting: #0e6f86;
   --service-dog-walking: #7a4fb5;

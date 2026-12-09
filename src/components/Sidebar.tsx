@@ -14,9 +14,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-const NAV: { href: string; label: string; icon: LucideIcon }[] = [
+const NAV: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/bookings", label: "Bookings", icon: CalendarCheck, also: ["/import"] },
   { href: "/clients", label: "Clients", icon: Users },
 ];
 
@@ -51,8 +51,8 @@ export function Sidebar() {
       </div>
 
       <nav className={`flex flex-col ${collapsed ? "gap-[4px]" : "w-full gap-[2px]"}`}>
-        {NAV.map(({ href, label, icon: Icon }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+        {NAV.map(({ href, label, icon: Icon, also = [] }) => {
+          const active = href === "/" ? pathname === "/" : [href, ...also].some((h) => pathname.startsWith(h));
           return (
             <Link
               key={href}

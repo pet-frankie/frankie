@@ -1,8 +1,8 @@
+import type { Metadata } from "next";
+import { ClientsView } from "@/components/clients/ClientsView";
+
+export const metadata: Metadata = { title: "Clients · Frankie" };
+
 export default function ClientsPage() {
-  return (
-    <main className="flex flex-col gap-[8px] px-[40px] py-[32px]">
-      <h1 className="text-[24px] font-bold tracking-[-0.6px] text-[var(--ink)]">Clients</h1>
-      <p className="text-[14px] text-[var(--muted)]">Coming soon.</p>
-    </main>
-  );
+  return <ClientsView />;
 }

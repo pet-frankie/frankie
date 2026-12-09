@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { Sidebar } from "@/components/Sidebar";
+import { ToastHost } from "@/components/ui";
+import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -18,8 +20,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${instrumentSans.variable} h-full antialiased`}>
       <body className="font-primary flex h-full">
-        <Sidebar />
-        <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+        <StoreProvider>
+          <Sidebar />
+          <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+          <ToastHost />
+        </StoreProvider>
       </body>
     </html>
   );
