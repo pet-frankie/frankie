@@ -1,6 +1,6 @@
 "use client";
 
-import { Hourglass, PiggyBank } from "lucide-react";
+import { Hourglass, Info, PiggyBank } from "lucide-react";
 import { useState } from "react";
 import { TODAY, monthName, money, parseDate, pct } from "@/lib/format";
 import { net, type Booking, type Platform } from "@/lib/seed";
@@ -55,6 +55,9 @@ export function SummaryStrip({ bookings, platforms }: { bookings: Booking[]; pla
         <span className="flex items-center gap-[6px] text-[13px] font-semibold text-[var(--warning)]">
           <PiggyBank className="size-[14px]" />
           Save for taxes
+          <span title="An estimate at a flat 30% of net, not tax advice. Check your actual rate with a tax professional.">
+            <Info className="size-[12px]" aria-label="Estimate, not tax advice" />
+          </span>
         </span>
         <span className={value}>{money(tax)}</span>
         <span className={sub}>30% of net · keep {money(netNow - tax)}</span>

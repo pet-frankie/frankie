@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { bookingPatch, fromBooking } from "@/lib/db";
 import { supabaseConfigured } from "@/lib/supabase/config";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import { UNITS, type Booking, type Client, type Platform } from "@/lib/seed";
 
@@ -18,6 +19,23 @@ async function session() {
   } = await s.auth.getUser();
   if (!user) throw new Error("Not signed in");
   return { s, userId: user.id };
+}
+
+/** Permanently deletes the signed-in account and everything it owns. */
+export async function deleteAccount(confirmation: string) {
+  if (confirmation !== "DELETE") fail("delete account", "type DELETE to confirm");
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
+  // Remove the data first (as the user, so RLS applies), then the login itself.
+  for (const table of ["bookings", "pets", "services", "clients", "platforms"]) {
+    const { error } = await s.from(table).delete().eq("user_id", userId);
+    if (error) fail("delete account", error.message);
+  }
+  const { error } = await supabaseAdmin().auth.admin.deleteUser(userId);
+  if (error) fail("delete account", error.message);
+  await s.auth.signOut();
+  redirect("/login?deleted=1");
 }
 
 export async function signOut() {

@@ -1,7 +1,7 @@
 -- Bookings point at a client record instead of storing the client's name.
 -- Safe to run more than once: it only touches bookings that aren't linked yet.
 
-alter table bookings add column if not exists client_id text references clients (id) on delete restrict;
+alter table bookings add column if not exists client_id text references clients (id);
 create index if not exists bookings_client_id_idx on bookings (client_id);
 
 -- Bookings now store the link; the old name column stays for history but is no longer required.

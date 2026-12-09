@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PawPrint } from "lucide-react";
 import { GoogleSignIn } from "./GoogleSignIn";
@@ -21,7 +22,17 @@ export default function LoginPage() {
         <Suspense fallback={<div className="h-[46px] w-full" />}>
           <GoogleSignIn />
         </Suspense>
-        <p className="text-[12px] leading-[18px] text-[var(--muted)]">Your clients and bookings are private to your account.</p>
+        <p className="text-[12px] leading-[18px] text-[var(--muted)]">
+          Your clients and bookings are private to your account. By continuing you agree to the{" "}
+          <Link href="/terms" className="font-semibold text-[var(--ink)] hover:underline">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className="font-semibold text-[var(--ink)] hover:underline">
+            Privacy Policy
+          </Link>
+          .
+        </p>
       </div>
     </main>
   );

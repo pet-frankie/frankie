@@ -11,6 +11,7 @@ import {
   CalendarCheck,
   LayoutDashboard,
   LogOut,
+  UserRound,
   PanelLeftClose,
   PanelLeftOpen,
   PawPrint,
@@ -185,10 +186,18 @@ function AccountMenu({ collapsed, mobile }: { collapsed?: boolean; mobile?: bool
             <span className="truncate text-[14px] font-semibold text-[var(--ink)]">{user.name}</span>
             <span className="truncate text-[12px] text-[var(--muted)]">{user.email}</span>
           </div>
+          <Link
+            href="/account"
+            onClick={() => setOpen(false)}
+            className="mt-[4px] flex w-full items-center gap-[10px] rounded-[7px] p-[10px] text-left text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"
+          >
+            <UserRound className="size-[16px] text-[var(--muted)]" />
+            Account &amp; data
+          </Link>
           <form action={signOut}>
             <button
               type="submit"
-              className="mt-[4px] flex w-full items-center gap-[10px] rounded-[7px] p-[10px] text-left text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"
+              className="flex w-full items-center gap-[10px] rounded-[7px] p-[10px] text-left text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"
             >
               <LogOut className="size-[16px] text-[var(--muted)]" />
               Sign out

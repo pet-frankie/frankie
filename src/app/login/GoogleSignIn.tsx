@@ -25,6 +25,11 @@ export function GoogleSignIn() {
 
   return (
     <div className="flex w-full flex-col gap-[10px]">
+      {params.get("deleted") && (
+        <p role="status" className="rounded-[8px] bg-[var(--accent-soft)] px-[12px] py-[10px] text-[13px] font-medium text-[var(--accent)]">
+          Your account and all of its data were deleted.
+        </p>
+      )}
       <button
         type="button"
         onClick={signIn}

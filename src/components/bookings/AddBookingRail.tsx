@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, ChevronDown, Clock3, PiggyBank, Search, UserPlus, WandSparkles } from "lucide-react";
+import { Calendar, ChevronDown, Clock3, Info, PiggyBank, Search, UserPlus, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { TIMES, TODAY, addDays, daysBetween, longDate, money, shortDate } from "@/lib/format";
@@ -526,6 +526,9 @@ export function AddBookingRail({
             <span className="flex items-center gap-[6px]">
               <PiggyBank className="size-[15px]" />
               Save for taxes (30%)
+              <span title="An estimate at a flat 30% of net, not tax advice.">
+                <Info className="size-[12px]" aria-label="Estimate, not tax advice" />
+              </span>
             </span>
             <span>{money(netValue * TAX_RATE)}</span>
           </div>
