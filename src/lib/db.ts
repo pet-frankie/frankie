@@ -1,19 +1,5 @@
 import "server-only";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Booking, Client, Platform, Unit } from "./seed";
-
-let cached: SupabaseClient | null | undefined;
-
-/** Server-side Supabase client with the secret key, or null when the keys aren't available (local dev, previews). */
-export function db(): SupabaseClient | null {
-  if (cached !== undefined) return cached;
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
-  // Vercel pulls sensitive values locally as "[SENSITIVE]" placeholders.
-  const usable = (v?: string) => Boolean(v && !v.startsWith("["));
-  cached = usable(url) && usable(key) ? createClient(url!, key!, { auth: { persistSession: false } }) : null;
-  return cached;
-}
 
 type PlatformRow = { id: string; name: string; fee: number; sort: number };
 type ServiceRow = { platform_id: string; slug: string; name: string; unit: string; price: number; sort: number };

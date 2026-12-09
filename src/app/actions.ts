@@ -1,10 +1,29 @@
 "use server";
 
-import { bookingPatch, db, fromBooking } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { bookingPatch, fromBooking } from "@/lib/db";
+import { supabaseConfigured } from "@/lib/supabase/config";
+import { supabaseServer } from "@/lib/supabase/server";
 import { UNITS, type Booking, type Client, type Platform } from "@/lib/seed";
 
-// These run on the server with the secret key. They're reachable by anyone who can load the app,
-// so inputs are checked here. Add an auth check to each once sign-in exists.
+// Server functions are reachable by direct POST, so each one checks the session and its inputs.
+// Queries run as the signed-in user, and row-level security keeps them to that user's rows.
+
+/** The signed-in user's Supabase client, or null when Supabase isn't configured (sample-data mode). */
+async function session() {
+  if (!supabaseConfigured) return null;
+  const s = await supabaseServer();
+  const {
+    data: { user },
+  } = await s.auth.getUser();
+  if (!user) throw new Error("Not signed in");
+  return { s, userId: user.id };
+}
+
+export async function signOut() {
+  if (supabaseConfigured) await (await supabaseServer()).auth.signOut();
+  redirect("/login");
+}
 
 const isStr = (v: unknown, max = 500): v is string => typeof v === "string" && v.length <= max;
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -32,33 +51,37 @@ function fail(what: string, message: string): never {
 }
 
 export async function saveBookings(bookings: Booking[]) {
-  const s = db();
-  if (!s) return;
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
   if (!Array.isArray(bookings) || bookings.length > 5000 || !bookings.every((b) => isStr(b.id, 100) && validBooking(b)))
     fail("save bookings", "invalid booking");
-  const { error } = await s.from("bookings").insert(bookings.map(fromBooking));
+  const { error } = await s.from("bookings").insert(bookings.map((b) => ({ ...fromBooking(b), user_id: userId })));
   if (error) fail("save bookings", error.message);
 }
 
 export async function updateBooking(id: string, patch: Partial<Booking>) {
-  const s = db();
-  if (!s) return;
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
   if (!isStr(id, 100) || !validBooking(patch, true)) fail("update booking", "invalid change");
-  const { error } = await s.from("bookings").update(bookingPatch(patch)).eq("id", id);
+  const { error } = await s.from("bookings").update(bookingPatch(patch)).eq("id", id).eq("user_id", userId);
   if (error) fail("update booking", error.message);
 }
 
 export async function deleteBookings(ids: string[]) {
-  const s = db();
-  if (!s) return;
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
   if (!Array.isArray(ids) || !ids.every((id) => isStr(id, 100))) fail("delete bookings", "invalid id");
-  const { error } = await s.from("bookings").delete().in("id", ids);
+  const { error } = await s.from("bookings").delete().in("id", ids).eq("user_id", userId);
   if (error) fail("delete bookings", error.message);
 }
 
 export async function createClient(c: Client) {
-  const s = db();
-  if (!s) return;
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
   const ok =
     isStr(c.id, 100) &&
     isStr(c.name, 200) &&
@@ -72,6 +95,7 @@ export async function createClient(c: Client) {
   if (!ok) fail("add client", "invalid client");
 
   const { error } = await s.from("clients").insert({
+    user_id: userId,
     id: c.id,
     name: c.name,
     platforms: c.platforms,
@@ -82,15 +106,16 @@ export async function createClient(c: Client) {
   });
   if (error) fail("add client", error.message);
   if (c.pets.length) {
-    const pets = c.pets.map((p, sort) => ({ client_id: c.id, name: p.name, kind: p.kind, meta: p.meta ?? null, notes: p.notes ?? null, sort }));
+    const pets = c.pets.map((p, sort) => ({ user_id: userId, client_id: c.id, name: p.name, kind: p.kind, meta: p.meta ?? null, notes: p.notes ?? null, sort }));
     const { error: petError } = await s.from("pets").insert(pets);
     if (petError) fail("add pets", petError.message);
   }
 }
 
 export async function savePlatforms(platforms: Platform[]) {
-  const s = db();
-  if (!s) return;
+  const auth = await session();
+  if (!auth) return;
+  const { s, userId } = auth;
   const ok =
     Array.isArray(platforms) &&
     platforms.length <= 50 &&
@@ -107,18 +132,20 @@ export async function savePlatforms(platforms: Platform[]) {
   if (!ok) fail("save rates", "invalid rates");
 
   const ids = platforms.map((p) => p.id);
-  const { error: upsertError } = await s.from("platforms").upsert(platforms.map((p, sort) => ({ id: p.id, name: p.name, fee: p.fee, sort })));
+  const { error: upsertError } = await s
+    .from("platforms")
+    .upsert(platforms.map((p, sort) => ({ user_id: userId, id: p.id, name: p.name, fee: p.fee, sort })), { onConflict: "user_id,id" });
   if (upsertError) fail("save rates", upsertError.message);
 
   if (ids.length) {
-    const { error: removeError } = await s.from("platforms").delete().not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`);
+    const { error: removeError } = await s.from("platforms").delete().eq("user_id", userId).not("id", "in", `(${ids.map((id) => `"${id}"`).join(",")})`);
     if (removeError) fail("save rates", removeError.message);
   }
 
-  const { error: clearError } = await s.from("services").delete().in("platform_id", ids);
+  const { error: clearError } = await s.from("services").delete().eq("user_id", userId).in("platform_id", ids);
   if (clearError) fail("save rates", clearError.message);
 
-  const services = platforms.flatMap((p) => p.services.map((sv, sort) => ({ platform_id: p.id, slug: sv.id, name: sv.name, unit: sv.unit, price: sv.price, sort })));
+  const services = platforms.flatMap((p) => p.services.map((sv, sort) => ({ user_id: userId, platform_id: p.id, slug: sv.id, name: sv.name, unit: sv.unit, price: sv.price, sort })));
   if (services.length) {
     const { error } = await s.from("services").insert(services);
     if (error) fail("save rates", error.message);

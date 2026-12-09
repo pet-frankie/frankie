@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { signOut } from "@/app/actions";
+import { useDismiss } from "@/components/ui";
+import { initials } from "@/lib/format";
+import { useOptionalStore } from "@/lib/store";
 import {
   CalendarCheck,
   LayoutDashboard,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   PawPrint,
@@ -52,6 +57,9 @@ export function Sidebar() {
           </Link>
         );
       })}
+      <div className="flex flex-1 items-center justify-center">
+        <AccountMenu mobile />
+      </div>
     </nav>
     <aside
       className={`hidden h-full shrink-0 flex-col gap-[28px] border-r md:flex border-[var(--line)] bg-[var(--surface)] py-[24px] ${
@@ -105,15 +113,8 @@ export function Sidebar() {
 
       <div className={`flex flex-col gap-[12px] ${collapsed ? "items-center" : "w-full"}`}>
         <div className={`flex items-center gap-[10px] ${collapsed ? "" : "w-full pl-[8px]"}`}>
-          <div className="size-[30px] shrink-0 rounded-full bg-[var(--avatar)]" />
-          {!collapsed && (
-            <>
-              <span className="flex-1 text-[13px] font-semibold text-[var(--ink)]">
-                Maya Ortiz
-              </span>
-              <SettingsButton padding="p-[8px]" />
-            </>
-          )}
+          <AccountMenu collapsed={collapsed} />
+          {!collapsed && <SettingsButton padding="p-[8px]" />}
         </div>
         {collapsed && <SettingsButton padding="p-[10px]" />}
       </div>
@@ -131,5 +132,59 @@ function SettingsButton({ padding }: { padding: string }) {
     >
       <Settings className="size-[17px]" />
     </button>
+  );
+}
+
+function AccountMenu({ collapsed, mobile }: { collapsed?: boolean; mobile?: boolean }) {
+  const store = useOptionalStore();
+  const user = store?.user;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useDismiss(ref, () => setOpen(false), open);
+  const name = user?.name ?? (store ? "Sample data" : "");
+  const avatar = (
+    <span className="flex size-[30px] shrink-0 items-center justify-center rounded-full bg-[var(--avatar)] text-[11px] font-semibold text-[var(--accent)]">
+      {user ? initials(user.name) : ""}
+    </span>
+  );
+
+  return (
+    <div ref={ref} className={`relative ${mobile || collapsed ? "" : "min-w-0 flex-1"}`}>
+      <button
+        type="button"
+        onClick={() => user && setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={user ? `Account: ${user.name}` : name}
+        className={
+          mobile
+            ? "flex flex-col items-center gap-[3px] text-[11px] font-medium text-[var(--muted)]"
+            : "flex w-full min-w-0 items-center gap-[10px] rounded-[8px] text-left"
+        }
+      >
+        {mobile ? <span className="flex h-[26px] items-center">{avatar}</span> : avatar}
+        {mobile ? "Account" : !collapsed && <span className="truncate text-[13px] font-semibold text-[var(--ink)]">{name}</span>}
+      </button>
+      {open && user && (
+        <div
+          className={`absolute z-40 flex w-[240px] flex-col rounded-[10px] bg-[var(--surface)] p-[6px] shadow-[0_10px_28px_#0000001F] ring-1 ring-[var(--line)] ${
+            mobile ? "right-0 bottom-[calc(100%+10px)]" : "bottom-[calc(100%+8px)] left-0"
+          }`}
+        >
+          <div className="flex flex-col gap-[2px] border-b border-[var(--line)] px-[10px] pt-[8px] pb-[10px]">
+            <span className="truncate text-[14px] font-semibold text-[var(--ink)]">{user.name}</span>
+            <span className="truncate text-[12px] text-[var(--muted)]">{user.email}</span>
+          </div>
+          <form action={signOut}>
+            <button
+              type="submit"
+              className="mt-[4px] flex w-full items-center gap-[10px] rounded-[7px] p-[10px] text-left text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"
+            >
+              <LogOut className="size-[16px] text-[var(--muted)]" />
+              Sign out
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
   );
 }

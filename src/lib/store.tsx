@@ -10,11 +10,19 @@ export type Toast = { message: string; action?: { label: string; onClick: () => 
 /** What the Add booking rail should open with, when another page asks for it. */
 export type BookingDraftRequest = { client?: string };
 
-export type InitialData = { platforms: Platform[]; clients: Client[]; bookings: Booking[]; persisted: boolean };
+export type InitialData = {
+  platforms: Platform[];
+  clients: Client[];
+  bookings: Booking[];
+  persisted: boolean;
+  user: { name: string; email: string } | null;
+};
 
 type Store = {
   /** False when the app runs on sample data and changes aren't saved anywhere. */
   persisted: boolean;
+  /** The signed-in sitter, or null in sample-data mode. */
+  user: InitialData["user"];
   platforms: Platform[];
   setPlatforms: (p: Platform[]) => void;
   bookings: Booking[];
@@ -72,6 +80,7 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
   const value = useMemo<Store>(
     () => ({
       persisted: initial.persisted,
+      user: initial.user,
       platforms,
       setPlatforms: (next) => {
         setPlatformsState(next);
@@ -100,10 +109,15 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
       requestBooking: setBookingRequest,
       clearBookingRequest: () => setBookingRequest(null),
     }),
-    [initial.persisted, platforms, bookings, clients, addClient, toast, showToast, bookingRequest, persist],
+    [initial.persisted, initial.user, platforms, bookings, clients, addClient, toast, showToast, bookingRequest, persist],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+/** The store, or null outside StoreProvider (e.g. the loading shell). */
+export function useOptionalStore() {
+  return useContext(StoreContext);
 }
 
 export function useStore() {

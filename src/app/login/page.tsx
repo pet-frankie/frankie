@@ -1,0 +1,28 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { PawPrint } from "lucide-react";
+import { GoogleSignIn } from "./GoogleSignIn";
+
+export const metadata: Metadata = { title: "Sign in · Frankie" };
+
+export default function LoginPage() {
+  return (
+    <main className="flex min-h-full flex-1 items-center justify-center bg-[var(--bg)] px-4 py-10">
+      <div className="flex w-full max-w-[400px] flex-col items-center gap-[28px] rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-[28px] py-[36px] text-center sm:px-[40px]">
+        <span className="flex size-[44px] items-center justify-center rounded-[12px] bg-[var(--accent)]">
+          <PawPrint className="size-[22px] text-white" />
+        </span>
+        <div className="flex flex-col gap-[8px]">
+          <h1 className="text-[24px] font-bold tracking-[-0.5px] text-[var(--ink)]">Sign in to Frankie</h1>
+          <p className="text-[14px] leading-[21px] text-[var(--muted)]">
+            Track bookings and what you actually keep across Rover, Wag and private clients.
+          </p>
+        </div>
+        <Suspense fallback={<div className="h-[46px] w-full" />}>
+          <GoogleSignIn />
+        </Suspense>
+        <p className="text-[12px] leading-[18px] text-[var(--muted)]">Your clients and bookings are private to your account.</p>
+      </div>
+    </main>
+  );
+}
