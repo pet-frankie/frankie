@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CircleCheck, Minus, X } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, Minus, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useStore } from "@/lib/store";
 
@@ -239,7 +239,11 @@ export function ToastHost() {
       role="status"
       className="fixed bottom-[80px] left-1/2 z-50 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-[14px] md:bottom-[32px] rounded-[10px] bg-[var(--ink)] px-[16px] py-[12px] shadow-[0_8px_24px_#00000033]"
     >
-      <CircleCheck className="size-[18px] text-[var(--toast-action)]" />
+      {toast.error ? (
+        <CircleAlert className="size-[18px] shrink-0 text-[#f4a39a]" />
+      ) : (
+        <CircleCheck className="size-[18px] shrink-0 text-[var(--toast-action)]" />
+      )}
       <span className="text-[14px] font-medium text-white">{toast.message}</span>
       {toast.action && (
         <button

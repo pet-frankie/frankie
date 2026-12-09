@@ -1,23 +1,20 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import * as actions from "@/app/actions";
 import { initials } from "./format";
-import {
-  SEED_BOOKINGS,
-  SEED_CLIENTS,
-  SEED_PLATFORMS,
-  net,
-  type Booking,
-  type Client,
-  type Platform,
-} from "./seed";
+import { net, type Booking, type Client, type Platform } from "./seed";
 
-export type Toast = { message: string; action?: { label: string; onClick: () => void } };
+export type Toast = { message: string; action?: { label: string; onClick: () => void }; error?: boolean };
 
 /** What the Add booking rail should open with, when another page asks for it. */
 export type BookingDraftRequest = { client?: string };
 
+export type InitialData = { platforms: Platform[]; clients: Client[]; bookings: Booking[]; persisted: boolean };
+
 type Store = {
+  /** False when the app runs on sample data and changes aren't saved anywhere. */
+  persisted: boolean;
   platforms: Platform[];
   setPlatforms: (p: Platform[]) => void;
   bookings: Booking[];
@@ -36,13 +33,12 @@ type Store = {
 
 const StoreContext = createContext<Store | null>(null);
 
-let idCounter = 0;
-const newId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${++idCounter}`;
+const newId = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [platforms, setPlatforms] = useState(SEED_PLATFORMS);
-  const [bookings, setBookings] = useState(SEED_BOOKINGS);
-  const [clients, setClients] = useState(SEED_CLIENTS);
+export function StoreProvider({ initial, children }: { initial: InitialData; children: ReactNode }) {
+  const [platforms, setPlatformsState] = useState(initial.platforms);
+  const [bookings, setBookings] = useState(initial.bookings);
+  const [clients, setClients] = useState(initial.clients);
   const [toast, setToast] = useState<Toast | null>(null);
   const [bookingRequest, setBookingRequest] = useState<BookingDraftRequest | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -50,23 +46,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((t: Toast) => {
     clearTimeout(toastTimer.current);
     setToast(t);
-    toastTimer.current = setTimeout(() => setToast(null), 6000);
+    toastTimer.current = setTimeout(() => setToast(null), t.error ? 10000 : 6000);
   }, []);
 
-  const addClient = useCallback((c: Omit<Client, "id" | "pastNet" | "pastBookings">) => {
-    const client: Client = { ...c, id: newId("client"), pastNet: 0, pastBookings: 0 };
-    setClients((prev) => [...prev, client]);
-    return client;
-  }, []);
+  // Changes show right away; the save runs in the background and reports if it fails.
+  const persist = useCallback(
+    (save: Promise<void>) =>
+      save.catch((e: unknown) => {
+        console.error(e);
+        showToast({ message: "Couldn't save that change. Refresh the page and try again.", error: true });
+      }),
+    [showToast],
+  );
+
+  const addClient = useCallback(
+    (c: Omit<Client, "id" | "pastNet" | "pastBookings">) => {
+      const client: Client = { ...c, id: newId("client"), pastNet: 0, pastBookings: 0 };
+      setClients((prev) => [...prev, client]);
+      persist(actions.createClient(client));
+      return client;
+    },
+    [persist],
+  );
 
   const value = useMemo<Store>(
     () => ({
+      persisted: initial.persisted,
       platforms,
-      setPlatforms,
+      setPlatforms: (next) => {
+        setPlatformsState(next);
+        persist(actions.savePlatforms(next));
+      },
       bookings,
-      addBookings: (list) => setBookings((prev) => [...prev, ...list.map((x) => ({ ...x, id: newId("bk") }))]),
-      updateBooking: (id, patch) => setBookings((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x))),
-      deleteBookings: (ids) => setBookings((prev) => prev.filter((x) => !ids.includes(x.id))),
+      addBookings: (list) => {
+        const withIds = list.map((x) => ({ ...x, id: newId("bk") }));
+        setBookings((prev) => [...prev, ...withIds]);
+        persist(actions.saveBookings(withIds));
+      },
+      updateBooking: (id, patch) => {
+        setBookings((prev) => prev.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+        persist(actions.updateBooking(id, patch));
+      },
+      deleteBookings: (ids) => {
+        setBookings((prev) => prev.filter((x) => !ids.includes(x.id)));
+        persist(actions.deleteBookings(ids));
+      },
       clients,
       addClient,
       toast,
@@ -76,7 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       requestBooking: setBookingRequest,
       clearBookingRequest: () => setBookingRequest(null),
     }),
-    [platforms, bookings, clients, addClient, toast, showToast, bookingRequest],
+    [initial.persisted, platforms, bookings, clients, addClient, toast, showToast, bookingRequest, persist],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
