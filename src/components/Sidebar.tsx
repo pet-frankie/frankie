@@ -25,9 +25,36 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
+  const isActive = (href: string, also: string[] = []) =>
+    href === "/" ? pathname === "/" : [href, ...also].some((h) => pathname.startsWith(h));
+
   return (
+    <>
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-30 flex h-[64px] border-t border-[var(--line)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      {NAV.map(({ href, label, icon: Icon, also }) => {
+        const active = isActive(href, also);
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`flex flex-1 flex-col items-center justify-center gap-[3px] text-[11px] ${
+              active ? "font-semibold text-[var(--accent)]" : "font-medium text-[var(--muted)]"
+            }`}
+          >
+            <span className={`flex h-[26px] w-[48px] items-center justify-center rounded-[13px] ${active ? "bg-[var(--accent-soft)]" : ""}`}>
+              <Icon className="size-[18px]" />
+            </span>
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
     <aside
-      className={`flex h-full shrink-0 flex-col gap-[28px] border-r border-[var(--line)] bg-[var(--surface)] py-[24px] ${
+      className={`hidden h-full shrink-0 flex-col gap-[28px] border-r md:flex border-[var(--line)] bg-[var(--surface)] py-[24px] ${
         collapsed ? "w-[72px] items-center px-[12px]" : "w-[232px] px-[16px]"
       }`}
     >
@@ -51,8 +78,8 @@ export function Sidebar() {
       </div>
 
       <nav className={`flex flex-col ${collapsed ? "gap-[4px]" : "w-full gap-[2px]"}`}>
-        {NAV.map(({ href, label, icon: Icon, also = [] }) => {
-          const active = href === "/" ? pathname === "/" : [href, ...also].some((h) => pathname.startsWith(h));
+        {NAV.map(({ href, label, icon: Icon, also }) => {
+          const active = isActive(href, also);
           return (
             <Link
               key={href}
@@ -91,6 +118,7 @@ export function Sidebar() {
         {collapsed && <SettingsButton padding="p-[10px]" />}
       </div>
     </aside>
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
     <section
-      className={`flex flex-col rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-[24px] ${className}`}
+      className={`flex flex-col rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-[18px] sm:p-[24px] ${className}`}
     >
       {children}
     </section>

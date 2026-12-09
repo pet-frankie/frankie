@@ -187,8 +187,8 @@ export function AddBookingRail({
       }
     >
       <div className={`flex flex-col p-[24px] ${timesOn || repeatOn ? "gap-[14px]" : "gap-[20px]"}`}>
-        <div className="flex gap-[14px]">
-          <div ref={suggestRef} className="relative flex flex-1 flex-col gap-[6px]">
+        <div className="flex flex-col gap-[14px] sm:flex-row">
+          <div ref={suggestRef} className="relative flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel htmlFor="bk-client">Client name</FieldLabel>
             <label className={FIELD}>
               <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
@@ -263,7 +263,7 @@ export function AddBookingRail({
             )}
           </div>
 
-          <div className="flex flex-1 flex-col gap-[6px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel htmlFor="bk-pet">Pet name</FieldLabel>
             <label className={FIELD}>
               <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
@@ -315,8 +315,8 @@ export function AddBookingRail({
           )}
         </div>
 
-        <div className="flex gap-[14px]">
-          <div className="flex flex-1 flex-col gap-[6px]">
+        <div className="flex flex-col gap-[14px] sm:flex-row">
+          <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel htmlFor="bk-service">Service type</FieldLabel>
             <label className={`${FIELD} relative`}>
               <select
@@ -336,7 +336,7 @@ export function AddBookingRail({
               <ChevronDown className="pointer-events-none absolute right-[12px] size-[16px] text-[var(--muted)]" />
             </label>
           </div>
-          <div className="flex flex-1 flex-col gap-[6px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel>Rate</FieldLabel>
             <div className={`${FIELD} gap-[4px]`}>
               {rate ? (
@@ -355,8 +355,8 @@ export function AddBookingRail({
 
         <div className="flex flex-col gap-[10px]">
           <FieldLabel>Date of service</FieldLabel>
-          <div className="flex items-center gap-[16px]">
-            <div className={`${FIELD} min-w-0 flex-1`}>
+          <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[10px]">
+            <div className={`${FIELD} min-w-[240px] flex-1`}>
               <Calendar className="size-[15px] shrink-0 text-[var(--muted)]" />
               <input
                 type="date"
@@ -387,14 +387,14 @@ export function AddBookingRail({
         </div>
 
         {timesOn && (
-          <div className="flex gap-[14px]">
+          <div className="flex flex-col gap-[14px] sm:flex-row">
             {(
               [
                 ["Start time", start, startTime, setStartTime],
                 ["End time", end, endTime, setEndTime],
               ] as const
             ).map(([label, day, value, set]) => (
-              <div key={label} className="flex flex-1 flex-col gap-[4px]">
+              <div key={label} className="flex min-w-0 flex-1 flex-col gap-[4px]">
                 <span className="flex gap-[6px] text-[12px] text-[var(--muted)]">
                   <b className="font-semibold">{label}</b>· {shortDate(day)}
                 </span>
@@ -414,7 +414,7 @@ export function AddBookingRail({
 
         {repeatOn && !initial && (
           <div className="flex gap-[10px] rounded-[10px] bg-[var(--hover)] p-[12px]">
-            <div className="flex flex-1 flex-col gap-[4px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <span className="text-[12px] font-semibold text-[var(--muted)]">Every</span>
               <label className="relative flex items-center rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] px-[10px] py-[8px] text-[13px]">
                 <select value={every} onChange={(e) => setEvery(Number(e.target.value))} className={select} aria-label="Repeat every">
@@ -427,7 +427,7 @@ export function AddBookingRail({
                 <ChevronDown className="pointer-events-none absolute right-[10px] size-[14px] text-[var(--muted)]" />
               </label>
             </div>
-            <div className="flex flex-1 flex-col gap-[4px]">
+            <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <span className="text-[12px] font-semibold text-[var(--muted)]">Ends</span>
               <label className="relative flex items-center rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] px-[10px] py-[8px] text-[13px]">
                 <select value={repeatCount} onChange={(e) => setRepeatCount(Number(e.target.value))} className={select} aria-label="Ends after">
@@ -443,8 +443,8 @@ export function AddBookingRail({
           </div>
         )}
 
-        <div className="flex gap-[14px]">
-          <div className="flex flex-1 flex-col gap-[6px]">
+        <div className="flex flex-col gap-[14px] sm:flex-row">
+          <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel htmlFor="bk-price">Service price</FieldLabel>
             <label className={FIELD}>
               <span>$</span>
@@ -463,7 +463,7 @@ export function AddBookingRail({
               </span>
             )}
           </div>
-          <div className="flex flex-1 flex-col gap-[6px]">
+          <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
             <FieldLabel htmlFor="bk-fee">Fee</FieldLabel>
             <label className={`${FIELD} gap-[4px]`}>
               <input

@@ -1,7 +1,7 @@
 import { KPIS } from "@/lib/dashboard-data";
 
-const cell = "flex flex-col gap-[6px] bg-[var(--surface)] px-[24px] py-[20px]";
-const value = "text-[24px] font-bold tracking-[-0.6px] text-[var(--ink)]";
+const cell = "flex flex-col gap-[6px] bg-[var(--surface)] px-[16px] py-[16px] sm:px-[24px] sm:py-[20px]";
+const value = "text-[20px] sm:text-[24px] font-bold tracking-[-0.6px] text-[var(--ink)]";
 
 export function KpiStrip() {
   const { netProfit, taxSetAside, rest } = KPIS;

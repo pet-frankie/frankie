@@ -48,22 +48,23 @@ export function BookingsView() {
       {bookings.length === 0 ? (
         <ImportFlow onDone={() => {}} onAddManually={openAdd} />
       ) : (
-        <main className="flex flex-col gap-[28px] px-[40px] py-[32px]">
-          <header className="flex flex-wrap items-end justify-between gap-[16px]">
-            <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Earnings</h1>
-            <div className="flex flex-wrap gap-[10px]">
-              <Button variant="secondary" className="px-[14px] py-[10px]" onClick={() => setRail({ kind: "rates" })}>
+        <main className="flex flex-col gap-[28px] px-4 py-5 md:px-[40px] md:py-[32px]">
+          <header className="flex items-center justify-between gap-[12px] sm:items-end">
+            <h1 className="text-[24px] font-bold tracking-[-0.5px] text-[var(--ink)] sm:text-[28px]">Earnings</h1>
+            <div className="flex gap-[8px] sm:gap-[10px]">
+              <Button variant="secondary" className="px-[12px] py-[10px] sm:px-[14px]" aria-label="Service rates" onClick={() => setRail({ kind: "rates" })}>
                 <Tags className="size-[16px]" />
-                Service rates
+                <span className="max-sm:hidden">Service rates</span>
               </Button>
               <Link
                 href="/import"
-                className="inline-flex items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] px-[14px] py-[10px] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"
+                aria-label="Import Excel"
+                className="inline-flex items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] bg-[var(--surface)] px-[12px] py-[10px] text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)] sm:px-[14px]"
               >
                 <FileSpreadsheet className="size-[16px]" />
-                Import Excel
+                <span className="max-sm:hidden">Import Excel</span>
               </Link>
-              <Button className="px-[16px] py-[10px]" onClick={openAdd}>
+              <Button className="px-[12px] py-[10px] sm:px-[16px]" onClick={openAdd} aria-label="Add booking">
                 <Plus className="size-[16px]" />
                 Add booking
               </Button>

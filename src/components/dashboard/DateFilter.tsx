@@ -116,8 +116,8 @@ export function DateFilter() {
       </div>
 
       {open && (
-        <div className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[560px] overflow-hidden rounded-[12px] bg-[var(--surface)] shadow-[0_12px_32px_#00000024] ring-1 ring-[var(--line)]">
-          <div className="flex w-[170px] shrink-0 flex-col gap-[2px] border-r border-[var(--line)] bg-[var(--table-head)] p-[8px]">
+        <div className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[calc(100vw-32px)] max-w-[560px] flex-col overflow-hidden rounded-[12px] sm:flex-row bg-[var(--surface)] shadow-[0_12px_32px_#00000024] ring-1 ring-[var(--line)]">
+          <div className="flex shrink-0 gap-[2px] overflow-x-auto border-b border-[var(--line)] bg-[var(--table-head)] p-[8px] whitespace-nowrap sm:w-[170px] sm:flex-col sm:overflow-visible sm:border-r sm:border-b-0">
             {PRESETS.map((p) => {
               const on = draft.preset === p.id;
               return (
@@ -137,7 +137,7 @@ export function DateFilter() {
                 </button>
               );
             })}
-            <div className="my-[4px] h-px bg-[var(--line)]" />
+            <div className="my-[4px] hidden h-px bg-[var(--line)] sm:block" />
             <button
               type="button"
               onClick={() => {

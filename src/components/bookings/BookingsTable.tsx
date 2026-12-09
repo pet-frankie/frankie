@@ -121,7 +121,7 @@ export function BookingsTable({
           />
         ) : (
           <div className="flex flex-wrap items-center gap-[10px] rounded-t-[12px] border-b border-[var(--line)] px-[16px] py-[14px]">
-            <label className="flex w-[280px] items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] px-[12px] py-[8px] focus-within:border-[var(--accent)]">
+            <label className="flex min-w-0 flex-1 items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] sm:w-[280px] sm:flex-none px-[12px] py-[8px] focus-within:border-[var(--accent)]">
               <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
               <input
                 value={query}
@@ -152,12 +152,66 @@ export function BookingsTable({
                 Clear all
               </button>
             )}
-            <div className="flex-1" />
+            <div className="hidden flex-1 sm:block" />
             <FiltersPopover value={filters} onApply={setFilters} bookings={total} platforms={platforms} query={query} />
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        <ul className="flex flex-col lg:hidden">
+          {rows.length === 0 && (
+            <li className="px-[20px] py-[32px] text-center text-[14px] text-[var(--muted)]">No bookings match. Try clearing the search or filters.</li>
+          )}
+          {rows.map((b) => {
+            const isSel = selected.includes(b.id);
+            const feeAmount = (b.price * b.feePct) / 100;
+            return (
+              <li
+                key={b.id}
+                className={`flex gap-[12px] border-b border-[var(--line)] px-[16px] py-[14px] last:border-b-0 ${
+                  isSel || saved === b.id ? "bg-[var(--selected)]" : ""
+                }`}
+              >
+                <div className="pt-[2px]">
+                  <Checkbox
+                    checked={isSel}
+                    onChange={(on) => setSelected((s) => (on ? [...s, b.id] : s.filter((id) => id !== b.id)))}
+                    label={`Select ${b.client} ${dateRange(b.start, b.end)}`}
+                  />
+                </div>
+                <button type="button" onClick={() => onEdit(b)} className="flex min-w-0 flex-1 flex-col gap-[8px] text-left">
+                  <span className="flex items-start justify-between gap-[8px]">
+                    <span className="flex min-w-0 flex-col gap-[2px]">
+                      <span className="truncate text-[15px] font-semibold text-[var(--ink)]">{b.client}</span>
+                      <span className="truncate text-[13px] text-[var(--muted)]">
+                        {b.pet} · {b.service}
+                      </span>
+                    </span>
+                    <PlatformPill id={b.platform} name={platformName(platforms, b.platform)} />
+                  </span>
+                  <span className="flex items-end justify-between gap-[8px]">
+                    <span className="flex flex-col text-[13px] text-[var(--ink)]">
+                      {dateRange(b.start, b.end)}
+                      {b.startTime && (
+                        <span className="text-[12px] text-[var(--muted)]">
+                          {b.startTime}
+                          {b.endTime && ` – ${b.endTime}`}
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex flex-col items-end">
+                      <span className="text-[16px] font-bold text-[var(--ink)]">{money(net(b))}</span>
+                      <span className="text-[12px] text-[var(--muted)]">
+                        {money(b.price)} · {fee(feeAmount)} fee
+                      </span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="hidden overflow-x-auto lg:block">
           <div className="min-w-[1090px]">
             <div className="flex h-[40px] items-center border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
               <div className={`flex items-center ${COLS.select}`}>

@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="font-primary flex h-full">
         <StoreProvider>
           <Sidebar />
-          <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+          <div className="min-w-0 flex-1 overflow-auto pb-[64px] md:pb-0">{children}</div>
           <ToastHost />
         </StoreProvider>
       </body>

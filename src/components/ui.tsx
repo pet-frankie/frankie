@@ -242,7 +242,7 @@ export function ToastHost() {
   return (
     <div
       role="status"
-      className="fixed bottom-[32px] left-1/2 z-50 flex -translate-x-1/2 items-center gap-[14px] rounded-[10px] bg-[var(--ink)] px-[16px] py-[12px] shadow-[0_8px_24px_#00000033]"
+      className="fixed bottom-[80px] left-1/2 z-50 flex w-max max-w-[calc(100vw-32px)] -translate-x-1/2 items-center gap-[14px] md:bottom-[32px] rounded-[10px] bg-[var(--ink)] px-[16px] py-[12px] shadow-[0_8px_24px_#00000033]"
     >
       <CircleCheck className="size-[18px] text-[var(--toast-action)]" />
       <span className="text-[14px] font-medium text-white">{toast.message}</span>

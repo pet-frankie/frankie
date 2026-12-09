@@ -8,7 +8,7 @@ import { UpcomingBookings } from "@/components/dashboard/UpcomingBookings";
 
 export default function DashboardPage() {
   return (
-    <main className="flex flex-col gap-[24px] px-[40px] py-[32px]">
+    <main className="flex flex-col gap-[24px] px-4 py-5 md:px-[40px] md:py-[32px]">
       <header className="flex items-center justify-end">
         <DateFilter />
       </header>

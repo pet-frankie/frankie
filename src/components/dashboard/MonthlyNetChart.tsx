@@ -7,7 +7,7 @@ const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 export function MonthlyNetChart() {
   return (
     <Card className="min-w-0 flex-1 gap-[18px]">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-[10px]">
         <CardTitle info="Earnings after platform fees, stacked by where the booking came from.">
           Net profit by month
         </CardTitle>
@@ -21,8 +21,8 @@ export function MonthlyNetChart() {
         </div>
       </div>
 
-      <div className="flex gap-[12px]">
-        <div className="flex h-[240px] w-[36px] shrink-0 flex-col justify-between text-[11px] text-[var(--muted)]">
+      <div className="flex gap-[8px] sm:gap-[12px]">
+        <div className="flex h-[240px] w-[30px] shrink-0 sm:w-[36px] flex-col justify-between text-[11px] text-[var(--muted)]">
           {CHART_TICKS.map((t) => (
             <span key={t}>{t === 0 ? "$0" : `$${t / 1000}k`}</span>
           ))}
@@ -35,7 +35,7 @@ export function MonthlyNetChart() {
                 <div key={t} className={`h-px ${t === 0 || t === CHART_MAX ? "" : "bg-[var(--grid)]"}`} />
               ))}
             </div>
-            <div className="relative flex h-full items-end gap-[14px]">
+            <div className="relative flex h-full items-end gap-[4px] sm:gap-[8px] lg:gap-[14px]">
               {MONTHLY_NET.map((m) => {
                 const total = m.rover + m.wag + m.private;
                 return (
@@ -58,9 +58,9 @@ export function MonthlyNetChart() {
               })}
             </div>
           </div>
-          <div className="flex gap-[14px] px-[4px]">
+          <div className="flex gap-[4px] px-[4px] sm:gap-[8px] lg:gap-[14px]">
             {MONTHLY_NET.map((m) => (
-              <span key={m.month} className="flex-1 text-center text-[11px] text-[var(--muted)]">
+              <span key={m.month} className="flex-1 text-center text-[10px] text-[var(--muted)] sm:text-[11px]">
                 {m.month}
               </span>
             ))}

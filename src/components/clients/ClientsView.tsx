@@ -84,11 +84,10 @@ export function ClientsView() {
 
   return (
     <WithPanel panel={panel}>
-      <main className="flex h-full min-h-[640px] flex-col gap-[24px] px-[40px] py-[32px]">
+      <main className="flex flex-col gap-[24px] px-4 lg:h-full lg:min-h-[640px] py-5 md:px-[40px] md:py-[32px]">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-[10px]">
-            <h1 className="text-[28px] font-bold tracking-[-0.5px] text-[var(--ink)]">Clients</h1>
-            <span className="rounded-[12px] bg-[var(--badge)] px-[9px] py-[3px] text-[13px] font-semibold text-[var(--muted)]">{clients.length}</span>
+            <h1 className="text-[24px] font-bold tracking-[-0.5px] text-[var(--ink)] sm:text-[28px]">Clients</h1>
           </div>
           <Button className="px-[16px] py-[10px]" onClick={() => {
               setSelectedId(null);
@@ -99,10 +98,10 @@ export function ClientsView() {
           </Button>
         </header>
 
-        <div className="flex min-h-0 flex-1">
-          <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
+        <div className="flex lg:min-h-0 lg:flex-1">
+          <section className="flex min-w-0 flex-1 flex-col lg:min-h-0 rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
             <div className="flex flex-wrap items-center gap-[10px] border-b border-[var(--line)] px-[16px] py-[14px]">
-              <label className="flex w-[260px] items-center gap-[8px] rounded-[8px] border border-[var(--field-border)] px-[12px] py-[8px] focus-within:border-[var(--accent)]">
+              <label className="flex w-full items-center gap-[8px] rounded-[8px] border sm:w-[260px] border-[var(--field-border)] px-[12px] py-[8px] focus-within:border-[var(--accent)]">
                 <Search className="size-[15px] shrink-0 text-[var(--muted)]" />
                 <input
                   value={query}
@@ -112,7 +111,7 @@ export function ClientsView() {
                   className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-[var(--muted)]"
                 />
               </label>
-              <div className="flex-1" />
+              <div className="hidden flex-1 sm:block" />
               <Dropdown
                 icon={<ArrowDownUp className="size-[15px]" />}
                 label={SORTS.find((s) => s.id === sort)!.label}
@@ -151,9 +150,9 @@ export function ClientsView() {
               />
             </div>
 
-            <div className="min-h-0 flex-1 overflow-auto">
-              <div className="min-w-[640px]">
-                <div className="flex h-[40px] items-center border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
+            <div className="lg:min-h-0 lg:flex-1 lg:overflow-auto">
+              <div className="lg:min-w-[640px]">
+                <div className="hidden h-[40px] items-center lg:flex border-b border-[var(--line)] bg-[var(--table-head)] px-[16px] text-[12px] font-semibold text-[var(--muted)]">
                   <span className="flex-1 px-[8px]">Client</span>
                   <span className="w-[170px] px-[8px]">Source</span>
                   <span className="w-[80px] px-[8px] text-right">Bookings</span>
@@ -170,7 +169,7 @@ export function ClientsView() {
                       setSelectedId(selectedId === c.id ? null : c.id);
                     }}
                     aria-current={selected?.c.id === c.id}
-                    className={`flex h-[60px] w-full items-center border-b border-[var(--line)] px-[16px] text-left text-[14px] text-[var(--ink)] ${
+                    className={`flex min-h-[64px] w-full items-center border-b border-[var(--line)] px-[8px] py-[10px] text-left lg:h-[60px] lg:px-[16px] lg:py-0 text-[14px] text-[var(--ink)] ${
                       selected?.c.id === c.id ? "bg-[var(--selected)]" : "hover:bg-[var(--hover)]"
                     }`}
                   >
@@ -179,16 +178,26 @@ export function ClientsView() {
                       <span className="flex min-w-0 flex-col gap-[2px]">
                         <span className="truncate font-semibold">{c.name}</span>
                         <span className="truncate text-[12px] text-[var(--muted)]">{c.pets.map((p) => `${p.name} · ${p.kind}`).join(", ") || "No pets yet"}</span>
+                        <span className="flex flex-wrap gap-[4px] pt-[4px] lg:hidden">
+                          {c.platforms.map((p) => (
+                            <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
+                          ))}
+                        </span>
                       </span>
                     </span>
-                    <span className="flex w-[170px] flex-wrap gap-[6px] px-[8px]">
+                    <span className="hidden w-[170px] flex-wrap gap-[6px] px-[8px] lg:flex">
                       {c.platforms.map((p) => (
                         <PlatformPill key={p} id={p} name={platformName(platforms, p)} />
                       ))}
                     </span>
-                    <span className="w-[80px] px-[8px] text-right">{s.count}</span>
-                    <span className="w-[110px] px-[8px] text-right font-semibold">{money(s.net, { cents: false })}</span>
-                    <span className="w-[110px] px-[8px] text-[var(--muted)]">{s.last ? shortDate(s.last) : "—"}</span>
+                    <span className="hidden w-[80px] px-[8px] text-right lg:block">{s.count}</span>
+                    <span className="flex shrink-0 flex-col items-end px-[8px] lg:w-[110px]">
+                      <span className="font-semibold">{money(s.net, { cents: false })}</span>
+                      <span className="text-[12px] text-[var(--muted)] lg:hidden">
+                        {s.count} bookings{s.last ? ` · ${shortDate(s.last)}` : ""}
+                      </span>
+                    </span>
+                    <span className="hidden w-[110px] px-[8px] text-[var(--muted)] lg:block">{s.last ? shortDate(s.last) : "—"}</span>
                   </button>
                 ))}
               </div>
@@ -377,7 +386,7 @@ function AddClientRail({ onClose, onAdded }: { onClose: () => void; onAdded: (c:
   };
 
   const text = (id: string, label: string, value: string, set: (v: string) => void, placeholder = "", type = "text") => (
-    <div className="flex flex-1 flex-col gap-[6px]">
+    <div className="flex min-w-0 flex-1 flex-col gap-[6px]">
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <label className={FIELD}>
         <input id={id} type={type} value={value} onChange={(e) => set(e.target.value)} placeholder={placeholder} className={INPUT} />
@@ -402,9 +411,9 @@ function AddClientRail({ onClose, onAdded }: { onClose: () => void; onAdded: (c:
     >
       <div className="flex flex-col gap-[20px] p-[24px]">
         {text("cl-name", "Client name", name, setName, "e.g. Jordan Lee")}
-        <div className="flex gap-[14px]">
+        <div className="flex flex-col gap-[14px] sm:flex-row">
           {text("cl-pet", "Pet name", petName, setPetName, "e.g. Biscuit")}
-          <div className="flex w-[140px] flex-col gap-[6px]">
+          <div className="flex flex-col gap-[6px] sm:w-[140px]">
             <FieldLabel htmlFor="cl-kind">Kind</FieldLabel>
             <label className={FIELD}>
               <select id="cl-kind" value={petKind} onChange={(e) => setPetKind(e.target.value)} className={`${INPUT} appearance-none`}>
@@ -437,7 +446,7 @@ function AddClientRail({ onClose, onAdded }: { onClose: () => void; onAdded: (c:
             })}
           </div>
         </div>
-        <div className="flex gap-[14px]">
+        <div className="flex flex-col gap-[14px] sm:flex-row">
           {text("cl-phone", "Phone", phone, setPhone, "(415) 555-0100", "tel")}
           {text("cl-email", "Email", email, setEmail, "name@email.com", "email")}
         </div>

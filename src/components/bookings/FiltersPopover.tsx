@@ -54,7 +54,7 @@ export function FiltersPopover({
       </button>
 
       {open && (
-        <div className="absolute top-[calc(100%+8px)] right-0 z-30 flex w-[360px] flex-col rounded-[12px] bg-[var(--surface)] shadow-[0_12px_32px_#00000024] ring-1 ring-[var(--line)]">
+        <div className="fixed inset-x-3 bottom-[76px] z-40 flex max-h-[calc(100dvh-96px)] flex-col overflow-y-auto sm:absolute sm:inset-x-auto sm:top-[calc(100%+8px)] sm:right-0 sm:bottom-auto sm:max-h-none sm:w-[360px] sm:overflow-visible rounded-[12px] bg-[var(--surface)] shadow-[0_12px_32px_#00000024] ring-1 ring-[var(--line)]">
           <div className={SECTION}>
             <span className={TITLE}>DATE OF SERVICE</span>
             <div className="flex flex-wrap gap-[6px]">

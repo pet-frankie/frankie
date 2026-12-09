@@ -53,7 +53,7 @@ export function ImportFlow({ onDone, onAddManually }: { onDone: () => void; onAd
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-[24px] px-[40px] py-[32px]">
+    <div className="flex min-h-full flex-col gap-[24px] px-4 py-5 md:px-[40px] md:py-[32px]">
       <Stepper step={step} />
       {step === "map" ? (
         <MapStep
@@ -132,7 +132,7 @@ function UploadStep({ onTable, onAddManually }: { onTable: (t: Table, name: stri
   };
 
   return (
-    <div className="flex min-h-full items-center justify-center px-[40px] py-[64px]">
+    <div className="flex min-h-full items-center justify-center px-4 py-8 md:px-[40px] md:py-[64px]">
       <div className="flex w-[640px] max-w-full flex-col gap-[28px]">
         <div className="flex flex-col gap-[8px]">
           <span className="text-[12px] font-semibold tracking-[1.2px] text-[var(--accent)]">GET STARTED</span>
@@ -259,7 +259,7 @@ function MapStep({
 
       <div className="flex flex-col gap-[24px] xl:flex-row xl:items-start">
         <section className="min-w-0 flex-1 overflow-hidden rounded-[12px] border border-[var(--line)] bg-[var(--surface)]">
-          <div className="flex border-b border-[var(--line)] bg-[var(--table-head)] px-[20px] py-[12px] text-[12px] font-semibold text-[var(--muted)]">
+          <div className="hidden border-b border-[var(--line)] bg-[var(--table-head)] px-[20px] py-[12px] text-[12px] font-semibold text-[var(--muted)] md:flex">
             <span className="w-[200px]">Frankie field</span>
             <span className="w-[260px]">Column in your file</span>
             <span className="flex-1">Sample values</span>
@@ -268,9 +268,9 @@ function MapStep({
             const i = col(f.key);
             const missing = i < 0;
             return (
-              <div key={f.key} className="flex items-center border-b border-[var(--line)] px-[20px] py-[12px] last:border-b-0">
-                <span className="w-[200px] text-[14px] font-semibold text-[var(--ink)]">{f.label}</span>
-                <div className="w-[260px] pr-[24px]">
+              <div key={f.key} className="flex flex-col gap-[8px] border-b border-[var(--line)] px-[16px] py-[12px] last:border-b-0 md:flex-row md:items-center md:gap-0 md:px-[20px]">
+                <span className="text-[14px] font-semibold text-[var(--ink)] md:w-[200px] md:shrink-0">{f.label}</span>
+                <div className="md:w-[260px] md:shrink-0 md:pr-[24px]">
                   <label
                     className={`relative flex items-center rounded-[8px] border border-[var(--field-border)] text-[14px] ${
                       missing ? "bg-[var(--field-disabled)] text-[var(--muted)]" : "bg-[var(--surface)] text-[var(--ink)]"
