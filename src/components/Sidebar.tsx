@@ -14,7 +14,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   PawPrint,
-  Settings,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -114,24 +113,29 @@ export function Sidebar() {
       <div className={`flex flex-col gap-[12px] ${collapsed ? "items-center" : "w-full"}`}>
         <div className={`flex items-center gap-[10px] ${collapsed ? "" : "w-full pl-[8px]"}`}>
           <AccountMenu collapsed={collapsed} />
-          {!collapsed && <SettingsButton padding="p-[8px]" />}
+          {!collapsed && <SignOutButton padding="p-[8px]" />}
         </div>
-        {collapsed && <SettingsButton padding="p-[10px]" />}
+        {collapsed && <SignOutButton padding="p-[10px]" />}
       </div>
     </aside>
     </>
   );
 }
 
-function SettingsButton({ padding }: { padding: string }) {
+function SignOutButton({ padding }: { padding: string }) {
+  const store = useOptionalStore();
+  if (!store?.user) return null;
   return (
-    <button
-      type="button"
-      aria-label="Settings"
-      className={`flex items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--bg)] ${padding}`}
-    >
-      <Settings className="size-[17px]" />
-    </button>
+    <form action={signOut}>
+      <button
+        type="submit"
+        aria-label="Sign out"
+        title="Sign out"
+        className={`flex items-center rounded-[8px] text-[var(--muted)] hover:bg-[var(--hover)] hover:text-[var(--ink)] ${padding}`}
+      >
+        <LogOut className="size-[17px]" />
+      </button>
+    </form>
   );
 }
 
@@ -162,7 +166,14 @@ function AccountMenu({ collapsed, mobile }: { collapsed?: boolean; mobile?: bool
         }
       >
         {mobile ? <span className="flex h-[26px] items-center">{avatar}</span> : avatar}
-        {mobile ? "Account" : !collapsed && <span className="truncate text-[13px] font-semibold text-[var(--ink)]">{name}</span>}
+        {mobile
+          ? "Account"
+          : !collapsed && (
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate text-[13px] font-semibold text-[var(--ink)]">{name}</span>
+                {user?.email && <span className="truncate text-[11px] text-[var(--muted)]">{user.email}</span>}
+              </span>
+            )}
       </button>
       {open && user && (
         <div

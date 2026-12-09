@@ -22,7 +22,8 @@ export function BookingsView() {
   const [filters, setFilters] = useState(NO_FILTERS);
 
   // A request from another page (e.g. "New booking for Jordan" on Clients) opens the rail.
-  const active: RailState = rail ?? (bookingRequest ? { kind: "add", client: bookingRequest.client } : null);
+  const active: RailState =
+    rail ?? (bookingRequest ? (bookingRequest.rates ? { kind: "rates" } : { kind: "add", client: bookingRequest.client }) : null);
   const close = () => {
     setRail(null);
     clearBookingRequest();

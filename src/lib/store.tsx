@@ -7,8 +7,8 @@ import { net, type Booking, type Client, type Platform } from "./seed";
 
 export type Toast = { message: string; action?: { label: string; onClick: () => void }; error?: boolean };
 
-/** What the Add booking rail should open with, when another page asks for it. */
-export type BookingDraftRequest = { client?: string };
+/** A panel another page wants the Earnings page to open: Add booking (optionally for a client) or Service rates. */
+export type BookingDraftRequest = { client?: string; rates?: boolean };
 
 export type InitialData = {
   platforms: Platform[];
