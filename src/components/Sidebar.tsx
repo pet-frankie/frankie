@@ -70,9 +70,9 @@ export function Sidebar() {
           collapsed ? "flex-col gap-[16px]" : "w-full gap-[10px] pl-[8px]"
         }`}
       >
-        <div className="flex size-[30px] items-center justify-center rounded-[8px] bg-[var(--accent)]">
-          <PawPrint className="size-[16px] text-white" />
-        </div>
+        <Link href="/" aria-label="Frankie home" title="petfrankie.com" className="flex size-[30px] items-center justify-center rounded-[8px] bg-[var(--accent)]">
+          <PawPrint className="size-[16px] text-white" aria-hidden="true" />
+        </Link>
         {!collapsed && <div className="flex-1" />}
         <button
           type="button"
