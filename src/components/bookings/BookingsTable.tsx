@@ -67,6 +67,7 @@ export function BookingsTable({
 
   const save = (b: Booking, patch: Partial<Booking>) => {
     updateBooking(b.id, patch);
+    posthog.capture("booking_edited_inline", { fields: Object.keys(patch) });
     setSaved(b.id);
     setAutosaved(true);
     clearTimeout(savedTimer.current);
@@ -115,10 +116,12 @@ export function BookingsTable({
             onClear={() => setSelected([])}
             onPlatform={(p) => {
               visibleSelected.forEach((id) => updateBooking(id, { platform: p.id, feePct: p.fee }));
+              posthog.capture("bookings_bulk_updated", { change: "platform", booking_count: visibleSelected.length });
               showToast({ message: `Moved ${visibleSelected.length} to ${p.name}` });
             }}
             onFee={(pctValue) => {
               visibleSelected.forEach((id) => updateBooking(id, { feePct: pctValue }));
+              posthog.capture("bookings_bulk_updated", { change: "fee", booking_count: visibleSelected.length });
               showToast({ message: `Fee set to ${pctValue}% on ${visibleSelected.length} bookings` });
             }}
             onExport={() => {

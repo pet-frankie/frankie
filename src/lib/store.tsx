@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import posthog from "posthog-js";
+import * as Sentry from "@sentry/nextjs";
 import * as actions from "@/app/actions";
 import { initials } from "./format";
 import { net, type Booking, type Client, type NewBooking, type Platform } from "./seed";
@@ -78,6 +79,8 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
     (save: Promise<void>) =>
       save.catch((e: unknown) => {
         console.error(e);
+        Sentry.captureException(e);
+        posthog.capture("save_failed");
         showToast({ message: "Couldn't save that change. Refresh the page and try again.", error: true });
       }),
     [showToast],
@@ -150,7 +153,10 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
 
 /** Signs out, first clearing the PostHog identity so the next person on this browser starts anonymous. */
 export async function signOutAndReset() {
-  if (posthog.__loaded) posthog.reset();
+  if (posthog.__loaded) {
+    posthog.capture("signed_out");
+    posthog.reset();
+  }
   await actions.signOut();
 }
 

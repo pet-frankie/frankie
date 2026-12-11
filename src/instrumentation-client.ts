@@ -14,6 +14,8 @@ if (posthogToken) {
     capture_exceptions: false,
     // Screens show clients' names, addresses and earnings: keep all text out of replays, not just inputs.
     session_recording: { maskTextSelector: "*" },
+    // Same for autocaptured clicks: keep which element was clicked, drop its text (e.g. a client's name).
+    mask_all_text: true,
     // Server actions and route handlers are same-origin: send the distinct and session ids to them as request headers.
     tracing_headers: [window.location.hostname],
     debug: process.env.NODE_ENV === "development",
