@@ -2,16 +2,15 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
 
-// Marketing and legal pages are open to everyone; everything else is the app.
-const PUBLIC_EXACT = ["/", "/sitemap.xml", "/robots.txt"];
-const PUBLIC_PREFIXES = ["/login", "/auth/", "/privacy", "/terms", "/cookies", "/site-map", "/opengraph-image", "/twitter-image"];
+// Only the signed-in app needs a session. Everything else (landing, legal, 404s) is public.
+const APP_ROUTES = ["/dashboard", "/earnings", "/clients", "/import", "/account", "/api"];
 
 /** Keeps the Supabase session fresh and sends signed-out visitors to /login. */
 export async function proxy(request: NextRequest) {
   if (!supabaseConfigured) return NextResponse.next();
 
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_EXACT.includes(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  const isPublic = !APP_ROUTES.some((r) => path === r || path.startsWith(`${r}/`));
   // Public pages don't need the session (keeps the landing page fast); /login does, to skip it when signed in.
   if (isPublic && !path.startsWith("/login")) return NextResponse.next();
 
