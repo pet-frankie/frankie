@@ -14,7 +14,7 @@ export function GoogleSignIn() {
     setPending(true);
     setError("");
     posthog.capture("sign_in_started", { provider: "google" });
-    const next = params.get("next") ?? "/";
+    const next = params.get("next") ?? "/dashboard";
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },

@@ -3,7 +3,11 @@ import Link from "next/link";
 import { LegalPage, List, Section } from "@/components/legal/LegalPage";
 import { LEGAL } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Terms of Service · Frankie" };
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "The terms for using Frankie, the earnings tracker for pet sitters.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (

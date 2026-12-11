@@ -6,6 +6,6 @@ export const LEGAL = {
   contactEmail: "hey.itskevinliu@gmail.com",
   /** US state whose laws govern the Terms, e.g. "California". */
   governingState: "", // TODO: e.g. "California"
-  lastUpdated: "December 10, 2026",
+  lastUpdated: "December 11, 2026",
 };
 

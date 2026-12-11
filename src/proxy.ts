@@ -2,11 +2,18 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/config";
 
-const PUBLIC_PATHS = ["/login", "/auth/", "/privacy", "/terms"];
+// Marketing and legal pages are open to everyone; everything else is the app.
+const PUBLIC_EXACT = ["/", "/sitemap.xml", "/robots.txt"];
+const PUBLIC_PREFIXES = ["/login", "/auth/", "/privacy", "/terms", "/cookies", "/site-map", "/opengraph-image", "/twitter-image"];
 
 /** Keeps the Supabase session fresh and sends signed-out visitors to /login. */
 export async function proxy(request: NextRequest) {
   if (!supabaseConfigured) return NextResponse.next();
+
+  const path = request.nextUrl.pathname;
+  const isPublic = PUBLIC_EXACT.includes(path) || PUBLIC_PREFIXES.some((p) => path.startsWith(p));
+  // Public pages don't need the session (keeps the landing page fast); /login does, to skip it when signed in.
+  if (isPublic && !path.startsWith("/login")) return NextResponse.next();
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -24,15 +31,13 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
-  if (user && path === "/login") return NextResponse.redirect(new URL("/", request.url));
+  if (user && path === "/login") return NextResponse.redirect(new URL("/dashboard", request.url));
   return response;
 }
 

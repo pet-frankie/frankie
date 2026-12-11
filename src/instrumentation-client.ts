@@ -10,6 +10,10 @@ if (posthogToken) {
     api_host: "/ingest",
     ui_host: process.env.NEXT_PUBLIC_POSTHOG_HOST?.includes("eu.") ? "https://eu.posthog.com" : "https://us.posthog.com",
     defaults: "2026-08-30",
+    // Cookie consent: until someone accepts in the banner, capture without cookies or local storage.
+    // Needs "Cookieless server hash mode" turned on in the PostHog project settings.
+    opt_out_capturing_by_default: true,
+    cookieless_mode: "on_reject",
     // Errors live in Sentry; the Sentry integration below links each one to the PostHog person and replay.
     capture_exceptions: false,
     // Screens show clients' names, addresses and earnings: keep all text out of replays, not just inputs.

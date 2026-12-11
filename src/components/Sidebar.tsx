@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 const NAV: { href: string; label: string; icon: LucideIcon; also?: string[] }[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/earnings", label: "Earnings", icon: CalendarCheck, also: ["/import"] },
   { href: "/clients", label: "Clients", icon: Users },
 ];
@@ -30,7 +30,7 @@ export function Sidebar() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
   const isActive = (href: string, also: string[] = []) =>
-    href === "/" ? pathname === "/" : [href, ...also].some((h) => pathname.startsWith(h));
+    [href, ...also].some((h) => pathname.startsWith(h));
 
   return (
     <>

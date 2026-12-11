@@ -1,47 +1,34 @@
-import { PawPrint } from "lucide-react";
-import Link from "next/link";
 import type { ReactNode } from "react";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { LEGAL } from "@/lib/legal";
 
-export function LegalPage({ title, intro, children }: { title: string; intro: string; children: ReactNode }) {
+export function LegalPage({ title, intro, children, updated = true }: { title: string; intro: string; children: ReactNode; updated?: boolean }) {
   return (
-    <div className="min-h-full flex-1 overflow-auto bg-[var(--bg)]">
-      <header className="border-b border-[var(--line)] bg-[var(--surface)]">
-        <div className="mx-auto flex max-w-[760px] items-center gap-[10px] px-4 py-[16px] md:px-[24px]">
-          <span className="flex size-[30px] items-center justify-center rounded-[8px] bg-[var(--accent)]">
-            <PawPrint className="size-[16px] text-white" />
-          </span>
-          <Link href="/" className="text-[15px] font-bold text-[var(--ink)]">
-            Frankie
-          </Link>
+    <div className="min-h-full flex-1 bg-[var(--bg)]">
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
+      <SiteHeader />
+      <main id="main" tabIndex={-1} className="mx-auto flex max-w-[760px] flex-col gap-[28px] px-[20px] py-[40px] md:px-[32px] md:py-[56px]">
+        <div className="flex flex-col gap-[10px]">
+          <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.6px] text-[var(--ink)] sm:text-[40px]">{title}</h1>
+          {updated && <p className="text-[14px] text-[var(--muted)]">Last updated {LEGAL.lastUpdated}</p>}
+          <p className="text-[17px] leading-[27px] text-[var(--muted)]">{intro}</p>
         </div>
-      </header>
-      <main className="mx-auto flex max-w-[760px] flex-col gap-[28px] px-4 py-[36px] md:px-[24px]">
-        <div className="flex flex-col gap-[8px]">
-          <h1 className="text-[30px] font-bold tracking-[-0.6px] text-[var(--ink)]">{title}</h1>
-          <p className="text-[13px] text-[var(--muted)]">Last updated {LEGAL.lastUpdated}</p>
-          <p className="text-[15px] leading-[24px] text-[var(--muted)]">{intro}</p>
+        <div className="flex flex-col gap-[28px] text-[16px] leading-[26px] text-[var(--ink)] [&_a]:font-semibold [&_a]:text-[var(--accent)] [&_a]:underline [&_a]:underline-offset-4">
+          {children}
         </div>
-        <div className="legal flex flex-col gap-[24px] text-[15px] leading-[24px] text-[var(--ink)]">{children}</div>
-        <footer className="border-t border-[var(--line)] pt-[20px] text-[13px] text-[var(--muted)]">
-          <Link href="/privacy" className="hover:underline">
-            Privacy Policy
-          </Link>{" "}
-          ·{" "}
-          <Link href="/terms" className="hover:underline">
-            Terms of Service
-          </Link>{" "}
-          · Questions: {LEGAL.contactEmail}
-        </footer>
       </main>
+      <SiteFooter />
     </div>
   );
 }
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-[8px]">
-      <h2 className="text-[18px] font-semibold text-[var(--ink)]">{title}</h2>
+    <section className="flex flex-col gap-[10px]">
+      <h2 className="text-[21px] font-semibold text-[var(--ink)]">{title}</h2>
       {children}
     </section>
   );
@@ -49,7 +36,7 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 export function List({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="flex list-disc flex-col gap-[6px] pl-[20px]">
+    <ul className="flex list-disc flex-col gap-[8px] pl-[22px]">
       {items.map((item, i) => (
         <li key={i}>{item}</li>
       ))}

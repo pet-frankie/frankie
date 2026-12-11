@@ -1,0 +1,57 @@
+# Daily encrypted backup of the Supabase database, kept 30 days as a workflow artifact.
+# The repo is public, so artifacts are downloadable by anyone: the dump is encrypted before upload.
+#
+# Secrets: SUPABASE_DB_URL (Supabase > Connect > Session pooler URI, IPv4-compatible)
+#          BACKUP_PASSPHRASE (without it the backups cannot be decrypted; keep a copy in a password manager)
+#
+# Restore: download the artifact, then
+#   gpg -d frankie-*.dump.gpg > frankie.dump
+#   pg_restore --no-owner --no-privileges --data-only -n public -d "$TARGET_DB_URL" frankie.dump
+name: db-backup
+
+on:
+  schedule:
+    - cron: "17 9 * * *" # daily, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PG_MAJOR: "17" # must be >= the Supabase server's Postgres major version
+    steps:
+      - name: Install pg_dump
+        run: |
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y "postgresql-client-$PG_MAJOR"
+
+      - name: Dump and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$SUPABASE_DB_URL" && test -n "$BACKUP_PASSPHRASE" || { echo "missing secrets"; exit 1; }
+          out="frankie-$(date -u +%Y-%m-%d).dump.gpg"
+          # public = app data, auth = user accounts that user_id points to
+          "/usr/lib/postgresql/$PG_MAJOR/bin/pg_dump" "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges -n public -n auth \
+            | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 -o "$out" 3<<<"$BACKUP_PASSPHRASE"
+          # Self-check: the encrypted file decrypts to a readable dump that contains the bookings table.
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 -d "$out" 3<<<"$BACKUP_PASSPHRASE" \
+            | "/usr/lib/postgresql/$PG_MAJOR/bin/pg_restore" --list | grep -q "TABLE DATA public bookings"
+          echo "OUT=$out" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.OUT }}
+          path: ${{ env.OUT }}
+          retention-days: 30
+          if-no-files-found: error

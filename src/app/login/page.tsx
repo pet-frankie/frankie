@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { PawPrint } from "lucide-react";
 import { GoogleSignIn } from "./GoogleSignIn";
 
-export const metadata: Metadata = { title: "Sign in · Frankie" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: true } };
 
 export default function LoginPage() {
   return (
