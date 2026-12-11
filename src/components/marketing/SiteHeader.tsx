@@ -6,7 +6,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { NAV } from "@/lib/site";
 import { Logo } from "./Logo";
 
-export function SiteHeader() {
+/** `landing` is false while the landing page is offline: hide links that point into it. */
+export function SiteHeader({ landing = true }: { landing?: boolean }) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -29,7 +30,7 @@ export function SiteHeader() {
         <Logo />
         <nav aria-label="Main" className="hidden flex-1 md:block">
           <ul className="flex items-center gap-[4px]">
-            {NAV.map((n) => (
+            {(landing ? NAV : []).map((n) => (
               <li key={n.href}>
                 <Link href={n.href} className="inline-flex min-h-[44px] items-center rounded-[8px] px-[12px] text-[15px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]">
                   {n.label}
@@ -43,10 +44,10 @@ export function SiteHeader() {
             Sign in
           </Link>
           <Link
-            href="/#waitlist"
+            href={landing ? "/#waitlist" : "/login"}
             className="inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--accent)] px-[16px] text-[15px] font-semibold text-white hover:bg-[#185a3b]"
           >
-            Join the waitlist
+            {landing ? "Join the waitlist" : "Sign in"}
           </Link>
           <button
             ref={button}
@@ -63,7 +64,7 @@ export function SiteHeader() {
       </div>
       <nav id={menuId} aria-label="Main" hidden={!open} className="border-t border-[var(--line)] bg-[var(--surface)] md:hidden">
         <ul className="flex flex-col px-[12px] py-[8px]">
-          {[...NAV, { href: "/login", label: "Sign in" }].map((n) => (
+          {[...(landing ? NAV : []), { href: "/login", label: "Sign in" }].map((n) => (
             <li key={n.href}>
               <Link
                 href={n.href}

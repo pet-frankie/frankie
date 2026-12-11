@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
+import { LANDING_PAGE_ON } from "@/lib/site";
 
 export default function NotFound() {
   return (
     <div className="min-h-full flex-1 bg-[var(--bg)]">
-      <SiteHeader />
+      <SiteHeader landing={LANDING_PAGE_ON} />
       <main id="main" className="mx-auto flex max-w-[640px] flex-col items-start gap-[16px] px-[20px] py-[96px] md:px-[32px]">
         <p className="text-[14px] font-bold tracking-[1.5px] text-[var(--accent)] uppercase">Page not found</p>
         <h1 className="text-[36px] leading-[1.1] font-bold tracking-[-0.8px] text-[var(--ink)] sm:text-[44px]">This page wandered off.</h1>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LEGAL } from "@/lib/legal";
+import { LANDING_PAGE_ON } from "@/lib/site";
 import { Logo } from "./Logo";
 
 const LINKS = [
@@ -40,7 +41,9 @@ export function SiteFooter() {
             </a>
           </p>
         </div>
-        {LINKS.map((group) => (
+        {LINKS.map((g) =>
+          LANDING_PAGE_ON || g.title !== "Product" ? g : { title: "Account", items: g.items.filter((i) => i.href === "/login") },
+        ).map((group) => (
           <nav key={group.title} aria-label={group.title}>
             <h2 className="text-[13px] font-bold tracking-[1px] text-[var(--ink)] uppercase">{group.title}</h2>
             <ul className="mt-[12px] flex flex-col">

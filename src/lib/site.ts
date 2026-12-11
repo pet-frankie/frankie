@@ -1,3 +1,6 @@
+/** The marketing landing page at "/". Off by default; set LANDING_PAGE=on (Vercel env var) to publish it. */
+export const LANDING_PAGE_ON = process.env.LANDING_PAGE === "on";
+
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://petfrankie.com").replace(/\/$/, "");
 
 export const SITE = {

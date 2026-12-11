@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PawPrint } from "lucide-react";
+import { LANDING_PAGE_ON } from "@/lib/site";
 import { GoogleSignIn } from "./GoogleSignIn";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: true } };
@@ -33,9 +34,11 @@ export default function LoginPage() {
           </Link>
           .
         </p>
-        <Link href="/" className="text-[13px] font-semibold text-[var(--accent)] hover:underline">
-          ← Back to petfrankie.com
-        </Link>
+        {LANDING_PAGE_ON && (
+          <Link href="/" className="text-[13px] font-semibold text-[var(--accent)] hover:underline">
+            ← Back to petfrankie.com
+          </Link>
+        )}
       </div>
     </main>
   );

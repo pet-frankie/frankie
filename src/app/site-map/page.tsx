@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, Section } from "@/components/legal/LegalPage";
+import { LANDING_PAGE_ON } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Site map",
@@ -33,7 +34,7 @@ const GROUPS = [
 export default function SiteMapPage() {
   return (
     <LegalPage title="Site map" intro="Every public page on the Frankie website." updated={false}>
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => LANDING_PAGE_ON || g.title !== "Frankie").map((g) => (
         <Section key={g.title} title={g.title}>
           <ul className="flex flex-col gap-[8px]">
             {g.links.map((l) => (

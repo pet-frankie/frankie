@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { LEGAL } from "@/lib/legal";
+import { LANDING_PAGE_ON } from "@/lib/site";
 
 export function LegalPage({ title, intro, children, updated = true }: { title: string; intro: string; children: ReactNode; updated?: boolean }) {
   return (
@@ -9,7 +10,7 @@ export function LegalPage({ title, intro, children, updated = true }: { title: s
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
-      <SiteHeader />
+      <SiteHeader landing={LANDING_PAGE_ON} />
       <main id="main" tabIndex={-1} className="mx-auto flex max-w-[760px] flex-col gap-[28px] px-[20px] py-[40px] md:px-[32px] md:py-[56px]">
         <div className="flex flex-col gap-[10px]">
           <h1 className="text-[32px] leading-[1.15] font-bold tracking-[-0.6px] text-[var(--ink)] sm:text-[40px]">{title}</h1>
