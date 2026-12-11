@@ -3,6 +3,7 @@
 import { Calendar, ChevronDown, Clock3, Info, PiggyBank, Search, UserPlus, WandSparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { TIMES, TODAY, addDays, daysBetween, longDate, money, shortDate } from "@/lib/format";
 import { initials, useStore, clientStats } from "@/lib/store";
 import type { Booking, Client, Unit } from "@/lib/seed";
@@ -168,6 +169,7 @@ export function AddBookingRail({
 
     if (initial) {
       updateBooking(initial.id, base);
+      posthog.capture("booking_updated", { price, fee_pct: feePct, is_new_client: isNew });
       showToast(isNew ? { message: `Booking updated · ${name} added as a new client`, action: openNewClient } : { message: "Booking updated" });
     } else {
       const count = repeatOn ? repeatCount : 1;
@@ -178,6 +180,14 @@ export function AddBookingRail({
           end: base.end ? addDays(base.end, i * every * 7) : undefined,
         })),
       );
+      posthog.capture("booking_created", {
+        booking_count: count,
+        is_recurring: count > 1,
+        price,
+        fee_pct: feePct,
+        net: netValue,
+        is_new_client: isNew,
+      });
       const added = count > 1 ? `${count} bookings added` : `Booking added for ${name}`;
       showToast(isNew ? { message: `${added} · new client created`, action: openNewClient } : { message: added });
     }

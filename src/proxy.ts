@@ -38,5 +38,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // monitoring = Sentry tunnel; signed-out visitors' errors must still get through.
-  matcher: ["/((?!monitoring|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  // ingest = PostHog reverse proxy; analytics requests must not be redirected to /login.
+  matcher: ["/((?!monitoring|ingest|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

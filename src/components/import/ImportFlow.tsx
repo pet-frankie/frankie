@@ -12,6 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import posthog from "posthog-js";
 import { dateRange, money } from "@/lib/format";
 import {
   FIELDS,
@@ -445,6 +446,12 @@ function ReviewStep({
       ids.set(key(name), c.id);
     });
     addBookings(bookings.map(({ client, ...b }) => ({ ...b, clientId: ids.get(key(client))! })));
+    posthog.capture("bookings_imported", {
+      booking_count: bookings.length,
+      new_client_count: newClients.length,
+      skipped_row_count: skipped,
+      total_net: Math.round(totalNet * 100) / 100,
+    });
     showToast({ message: `Imported ${bookings.length} bookings` });
     onDone();
   };

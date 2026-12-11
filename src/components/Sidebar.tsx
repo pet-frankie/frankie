@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { signOut } from "@/app/actions";
 import { useDismiss } from "@/components/ui";
 import { initials } from "@/lib/format";
-import { useOptionalStore } from "@/lib/store";
+import { signOutAndReset, useOptionalStore } from "@/lib/store";
 import {
   CalendarCheck,
   LayoutDashboard,
@@ -127,7 +126,7 @@ function SignOutButton({ padding }: { padding: string }) {
   const store = useOptionalStore();
   if (!store?.user) return null;
   return (
-    <form action={signOut}>
+    <form action={signOutAndReset}>
       <button
         type="submit"
         aria-label="Sign out"
@@ -194,7 +193,7 @@ function AccountMenu({ collapsed, mobile }: { collapsed?: boolean; mobile?: bool
             <UserRound className="size-[16px] text-[var(--muted)]" />
             Account &amp; data
           </Link>
-          <form action={signOut}>
+          <form action={signOutAndReset}>
             <button
               type="submit"
               className="flex w-full items-center gap-[10px] rounded-[7px] p-[10px] text-left text-[14px] font-medium text-[var(--ink)] hover:bg-[var(--hover)]"

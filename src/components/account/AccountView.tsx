@@ -3,9 +3,10 @@
 import { Download, LogOut, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteAccount, signOut } from "@/app/actions";
+import posthog from "posthog-js";
+import { deleteAccount } from "@/app/actions";
 import { initials } from "@/lib/format";
-import { useStore } from "@/lib/store";
+import { signOutAndReset, useStore } from "@/lib/store";
 import { Button } from "@/components/ui";
 
 const SECTION = "flex flex-col gap-[14px] rounded-[12px] border border-[var(--line)] bg-[var(--surface)] p-[20px] sm:p-[24px]";
@@ -30,7 +31,7 @@ export function AccountView() {
             <span className="truncate text-[13px] text-[var(--muted)]">{user ? `${user.email} · signed in with Google` : "Not signed in"}</span>
           </div>
           {user && (
-            <form action={signOut}>
+            <form action={signOutAndReset}>
               <Button type="submit" variant="secondary" className="px-[14px] py-[9px]">
                 <LogOut className="size-[15px]" />
                 Sign out
@@ -51,6 +52,7 @@ export function AccountView() {
         <a
           href="/api/export"
           aria-disabled={!persisted}
+          onClick={() => posthog.capture("data_export_requested", { client_count: clients.length, booking_count: bookings.length })}
           className={`inline-flex items-center gap-[8px] self-start rounded-[8px] border border-[var(--field-border)] px-[14px] py-[9px] text-[14px] font-semibold text-[var(--ink)] hover:bg-[var(--hover)] ${
             persisted ? "" : "pointer-events-none opacity-50"
           }`}
@@ -76,10 +78,16 @@ export function AccountView() {
             startTransition(async () => {
               try {
                 await deleteAccount(confirm);
+                if (posthog.__loaded) posthog.reset();
               } catch (err) {
                 // redirect() after a successful delete also lands here as a special error; Next handles it.
                 if (err instanceof Error && !("digest" in err && String(err.digest).startsWith("NEXT_REDIRECT"))) setError(err.message);
-                else throw err;
+                else {
+                  // The account is gone and we're heading to /login: record it, then clear the identity.
+                  posthog.capture("account_deleted", { client_count: clients.length, booking_count: bookings.length });
+                  if (posthog.__loaded) posthog.reset();
+                  throw err;
+                }
               }
             });
           }}

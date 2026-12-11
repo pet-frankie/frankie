@@ -4,6 +4,10 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const isDev = process.env.NODE_ENV !== "production";
 
+// PostHog is proxied through /ingest on our own origin, so the CSP's 'self' covers it. Region follows NEXT_PUBLIC_POSTHOG_HOST.
+const posthogApiHost = new URL(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com").hostname;
+const posthogAssetHost = posthogApiHost.replace(".i.posthog.com", "-assets.i.posthog.com");
+
 // Only our own scripts and Supabase may run or be contacted from the page.
 // Next.js injects small inline bootstrap scripts, so inline scripts stay allowed; eval is dev-only (fast refresh).
 const csp = [
@@ -35,6 +39,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Required to support PostHog's trailing-slash API requests.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: `https://${posthogAssetHost}/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `https://${posthogAssetHost}/array/:path*` },
+      { source: "/ingest/:path*", destination: `https://${posthogApiHost}/:path*` },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronRight, Mail, MapPin, Phone, Plus, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
+import posthog from "posthog-js";
 import { clientStats, initials, platformName, useStore } from "@/lib/store";
 import type { Client } from "@/lib/seed";
 import { Button, Checkbox, FIELD, FieldLabel, INPUT, Rail, useDismiss } from "@/components/ui";
@@ -62,10 +63,17 @@ export function AddClientPanel({
     };
     if (initial) {
       const c = updateClient(initial.id, details);
+      posthog.capture("client_updated", { pet_count: details.pets.length, platform_count: details.platforms.length });
       showToast({ message: `${c.name} updated` });
       return onAdded(c);
     }
     const c = addClient({ ...details, since: "Dec 2026" });
+    posthog.capture("client_created", {
+      pet_count: details.pets.length,
+      platform_count: details.platforms.length,
+      has_contact_details: Boolean(details.phone || details.email || details.address),
+      then_book: thenBook,
+    });
     if (thenBook) return onBook(c);
     showToast({ message: `${c.name} added`, action: { label: "Add booking", onClick: () => onBook(c) } });
     onAdded(c);

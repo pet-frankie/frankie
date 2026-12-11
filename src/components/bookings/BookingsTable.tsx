@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import posthog from "posthog-js";
 import { TIMES, dateRange, fee, money } from "@/lib/format";
 import { net, type Booking, type Platform } from "@/lib/seed";
 import { useStore, platformName } from "@/lib/store";
@@ -94,6 +95,7 @@ export function BookingsTable({
   const remove = (ids: string[]) => {
     const removed = total.filter((b) => ids.includes(b.id));
     deleteBookings(ids);
+    posthog.capture("bookings_deleted", { booking_count: removed.length });
     setSelected((s) => s.filter((id) => !ids.includes(id)));
     showToast({
       message: `Deleted ${removed.length} booking${removed.length === 1 ? "" : "s"}`,
@@ -119,7 +121,10 @@ export function BookingsTable({
               visibleSelected.forEach((id) => updateBooking(id, { feePct: pctValue }));
               showToast({ message: `Fee set to ${pctValue}% on ${visibleSelected.length} bookings` });
             }}
-            onExport={() => exportCsv(rows.filter((r) => visibleSelected.includes(r.id)), platforms)}
+            onExport={() => {
+              posthog.capture("bookings_exported_csv", { booking_count: visibleSelected.length });
+              exportCsv(rows.filter((r) => visibleSelected.includes(r.id)), platforms);
+            }}
             onDelete={() => remove(visibleSelected)}
           />
         ) : (

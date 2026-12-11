@@ -5,7 +5,7 @@ import { SEED_BOOKINGS, SEED_CLIENTS, SEED_PLATFORMS, type Booking, type Client,
 import { supabaseConfigured } from "./supabase/config";
 import { supabaseServer } from "./supabase/server";
 
-export type AppUser = { name: string; email: string };
+export type AppUser = { id: string; name: string; email: string };
 export type AppData = { platforms: Platform[]; clients: Client[]; bookings: Booking[]; persisted: boolean; user: AppUser | null };
 
 /** The signed-in sitter's data from Supabase, or the sample data when Supabase isn't configured. */
@@ -36,6 +36,6 @@ export async function loadData(): Promise<AppData> {
     clients: toClients(clients.data ?? [], pets.data ?? []),
     bookings: (bookings.data ?? []).map(toBooking),
     persisted: true,
-    user: { name: meta.full_name ?? meta.name ?? user.email ?? "You", email: user.email ?? "" },
+    user: { id: user.id, name: meta.full_name ?? meta.name ?? user.email ?? "You", email: user.email ?? "" },
   };
 }

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import posthog from "posthog-js";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 
 export function GoogleSignIn() {
@@ -12,6 +13,7 @@ export function GoogleSignIn() {
   const signIn = async () => {
     setPending(true);
     setError("");
+    posthog.capture("sign_in_started", { provider: "google" });
     const next = params.get("next") ?? "/";
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",

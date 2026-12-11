@@ -5,6 +5,7 @@ import { bookingPatch, fromBooking } from "@/lib/db";
 import { supabaseConfigured } from "@/lib/supabase/config";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
+import { logToPostHog } from "@/lib/posthog-logs";
 import { UNITS, type Booking, type Client, type Platform } from "@/lib/seed";
 
 // Server functions are reachable by direct POST, so each one checks the session and its inputs.
@@ -34,6 +35,7 @@ export async function deleteAccount(confirmation: string) {
   }
   const { error } = await supabaseAdmin().auth.admin.deleteUser(userId);
   if (error) fail("delete account", error.message);
+  logToPostHog("Account deleted", { action: "deleteAccount" });
   await s.auth.signOut();
   redirect("/login?deleted=1");
 }
@@ -75,7 +77,11 @@ export async function saveBookings(bookings: Booking[]) {
   if (!Array.isArray(bookings) || bookings.length > 5000 || !bookings.every((b) => isStr(b.id, 100) && validBooking(b)))
     fail("save bookings", "invalid booking");
   const { error } = await s.from("bookings").insert(bookings.map((b) => ({ ...fromBooking(b), user_id: userId })));
-  if (error) fail("save bookings", error.message);
+  if (error) {
+    logToPostHog("Saving bookings failed", { action: "saveBookings", booking_count: bookings.length }, "error");
+    fail("save bookings", error.message);
+  }
+  logToPostHog("Bookings saved", { action: "saveBookings", booking_count: bookings.length });
 }
 
 export async function updateBooking(id: string, patch: Partial<Booking>) {

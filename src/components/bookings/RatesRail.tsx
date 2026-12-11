@@ -2,6 +2,7 @@
 
 import { Check, ChevronDown, ChevronUp, Copy, Plus, Store, Tags, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
+import posthog from "posthog-js";
 import { money } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { PRESET_SERVICES, STANDARD_FEES, UNITS, type Platform, type Unit } from "@/lib/seed";
@@ -28,6 +29,10 @@ export function RatesRail({ onClose, onAddBooking }: { onClose: () => void; onAd
 
   const save = () => {
     setPlatforms(draft);
+    posthog.capture("service_rates_saved", {
+      platform_count: draft.length,
+      service_count: draft.reduce((n, p) => n + p.services.length, 0),
+    });
     onClose();
     showToast({
       message: "Rates saved · new bookings will fill in automatically",

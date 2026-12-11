@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import posthog from "posthog-js";
 import * as actions from "@/app/actions";
 import { initials } from "./format";
 import { net, type Booking, type Client, type NewBooking, type Platform } from "./seed";
@@ -15,7 +16,7 @@ export type InitialData = {
   clients: Client[];
   bookings: Booking[];
   persisted: boolean;
-  user: { name: string; email: string } | null;
+  user: { id: string; name: string; email: string } | null;
 };
 
 type Store = {
@@ -56,6 +57,15 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
   const [bookingRequest, setBookingRequest] = useState<BookingDraftRequest | null>(null);
   const [clientRequest, setClientRequest] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // Tie this browser to the signed-in user's stable id; posthog-js remembers it until reset() on sign-out.
+  const userId = initial.user?.id;
+  const userName = initial.user?.name;
+  const userEmail = initial.user?.email;
+  useEffect(() => {
+    if (!userId || !posthog.__loaded) return;
+    if (posthog.get_distinct_id() !== userId) posthog.identify(userId, { email: userEmail, name: userName });
+  }, [userId, userName, userEmail]);
 
   const showToast = useCallback((t: Toast) => {
     clearTimeout(toastTimer.current);
@@ -136,6 +146,12 @@ export function StoreProvider({ initial, children }: { initial: InitialData; chi
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+/** Signs out, first clearing the PostHog identity so the next person on this browser starts anonymous. */
+export async function signOutAndReset() {
+  if (posthog.__loaded) posthog.reset();
+  await actions.signOut();
 }
 
 /** The store, or null outside StoreProvider (e.g. the loading shell). */
